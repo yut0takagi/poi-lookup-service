@@ -106,11 +106,21 @@ tests/                 pytest（89 件）
 
 1. **GCP セットアップ**（一度だけ）
    ```bash
-   gcloud services enable places-backend.googleapis.com     # Places API (New)
-   # APIキーを発行し、places.googleapis.com への利用に制限する
-   gcloud alpha services api-keys create --display-name="poi-places"
+   # プロジェクト作成 + 請求先リンク（課金有効化が必須）
+   gcloud projects create poi-lookup-svc --name="POI Lookup Service"
+   gcloud config set project poi-lookup-svc
+   gcloud billing projects link poi-lookup-svc --billing-account=<BILLING_ACCOUNT_ID>
+
+   # Places API (New) を有効化（サービス名は places.googleapis.com）
+   gcloud services enable places.googleapis.com
+
+   # Places API 専用に制限した API キーを発行し、キー文字列を取得
+   gcloud services api-keys create --display-name="poi-places" \
+     --api-target=service=places.googleapis.com \
+     --format="value(response.keyString)"
    ```
-   コンソールなら「APIとサービス → 認証情報 → APIキー作成」→ **API制限で "Places API (New)" を選択**。課金有効化が必須です。
+   コンソールなら「APIとサービス → 認証情報 → APIキー作成」→ **API制限で "Places API (New)" を選択**。
+   （請求先アカウントには紐付け可能プロジェクト数の上限があり、超過時は別の請求先を使うか上限緩和申請が必要）
 
 2. **キーを設定**
    ```bash
