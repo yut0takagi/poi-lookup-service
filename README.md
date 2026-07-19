@@ -2,6 +2,106 @@
 
 キーワード（例: `くもん`, `パチンコ`, `セブンイレブン`）から、日本国内の店舗・施設について **店舗名 / 住所 / 座標(lat, lng) / 業態タグ** などを取得し、CSV / JSON で返すサービスの設計書。
 
+> **実装ステータス**: 本リポジトリには設計書に加えて **動作する実装** が含まれています（FastAPI, Python 3.12, テスト 89 件パス）。
+> 既定では **APIキー不要のモックプロバイダ** で完全にオフライン動作します。`POI_PROVIDER=google` に切り替えると実際の Google Places API を、`osm` で OpenStreetMap Overpass を使います。
+
+---
+
+## 0. Quick Start（実装を動かす）
+
+### 0.1 セットアップ & 起動
+
+```bash
+# 依存インストール（uv 使用。https://docs.astral.sh/uv/）
+make install            # = uv venv --python 3.12 && uv pip install -e ".[dev]"
+
+# 起動（既定: モックプロバイダ、APIキー不要）
+make run                # = uvicorn app.main:app --reload --port 8000
+```
+
+ブラウザで <http://localhost:8000> を開くと Web UI、<http://localhost:8000/docs> で OpenAPI ドキュメントが見られます。
+
+### 0.2 使ってみる
+
+```bash
+# キーワード検索（JSON）
+curl -s -X POST localhost:8000/v1/search \
+  -H 'Content-Type: application/json' \
+  -d '{"keyword":"くもん","area":{"type":"prefecture","value":"神奈川県"}}' | jq
+
+# CSV ダウンロード（UTF-8 BOM / CRLF / カテゴリは | 区切り）
+curl -s -X POST localhost:8000/v1/search \
+  -H 'Content-Type: application/json' \
+  -d '{"keyword":"パチンコ","format":"csv"}' -o pachinko.csv
+
+# 非同期エクスポート（ジョブ作成 → ポーリング → ダウンロード）
+JOB=$(curl -s -X POST localhost:8000/v1/export \
+  -H 'Content-Type: application/json' \
+  -d '{"keyword":"コンビニ","format":"jsonl"}' | jq -r .job_id)
+curl -s localhost:8000/v1/jobs/$JOB | jq
+curl -s localhost:8000/v1/jobs/$JOB/download -o convenience.jsonl
+
+# 業態辞書
+curl -s localhost:8000/v1/categories | jq
+```
+
+### 0.3 プロバイダの切り替え（`.env` または環境変数）
+
+```bash
+cp .env.example .env
+# .env を編集:
+#   POI_PROVIDER=google            # または "osm" / "google+osm"
+#   POI_PLACES_API_KEY=xxxxx       # google 使用時は必須
+#   POI_API_KEYS_RAW=key1,key2     # 設定すると X-API-Key 認証が有効化
+```
+
+### 0.4 テスト / Lint / Docker
+
+```bash
+make test          # pytest（89 件、外部通信なし・warnings-as-errors）
+make lint          # ruff
+make docker-build && make docker-run   # コンテナ起動（:8080）
+```
+
+### 0.5 エンドポイント一覧
+
+| Method | Path | 用途 |
+|---|---|---|
+| POST | `/v1/search` | キーワード検索（`format` で JSON/CSV） |
+| POST | `/v1/export` | 非同期 CSV/JSONL エクスポート（202 + `job_id`） |
+| GET | `/v1/jobs/{job_id}` | ジョブ状態 |
+| GET | `/v1/jobs/{job_id}/download` | 生成ファイル取得 |
+| GET | `/v1/categories` | 業態辞書 |
+| GET | `/healthz` | ヘルスチェック（有効プロバイダ表示） |
+| GET | `/` , `/docs` | Web UI / OpenAPI |
+
+### 0.6 コード構成
+
+```
+app/
+  main.py              FastAPI アプリファクトリ（create_app）
+  config.py            設定（POI_ 環境変数）
+  container.py         DI ワイヤリング（プロバイダ/キャッシュ/サービス）
+  models.py            Pydantic v2 モデル（POI, Area 判別ユニオン, DTO）
+  categories.py        業態辞書 + キーワード正規化
+  area.py              エリアフィルタ（都道府県/市区町村/bbox/円 + haversine）
+  normalizer.py        プロバイダ生データ → POI（日本語住所パース含む）
+  cache.py             クエリキャッシュ（30日 TTL, Places TOS 準拠）
+  export.py            CSV(BOM/CRLF)/JSONL シリアライズ
+  jobs.py              非同期エクスポートジョブ管理
+  providers/           mock（既定）/ google_places / osm（Overpass）
+  routers/             search / categories / export
+  services/            search_service（検索オーケストレーション）
+data/
+  categories.yaml      業態辞書（12業態）
+  fixtures/            モックプロバイダ用 POI データ
+static/index.html      単一ファイル Web UI
+deploy/                Dockerfile / Cloud Run / BigQuery DDL / スクリプト
+tests/                 pytest（89 件）
+```
+
+デプロイ手順は [`deploy/`](deploy/) 参照（`deploy/deploy.sh` で Cloud Build → Cloud Run、`deploy/bigquery_schema.sql` で DWH テーブル作成）。
+
 ---
 
 ## 1. サービス概要
