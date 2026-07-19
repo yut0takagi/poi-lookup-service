@@ -22,6 +22,15 @@ def make_poi(**overrides) -> POI:
     return POI(**base)
 
 
+@pytest.fixture(autouse=True)
+def _force_mock_provider(monkeypatch):
+    # Keep tests deterministic and offline regardless of a local .env
+    # (e.g. POI_PROVIDER=google + a real API key). Env vars outrank .env
+    # in pydantic-settings, so this pins the mock provider everywhere.
+    monkeypatch.setenv("POI_PROVIDER", "mock")
+    monkeypatch.delenv("POI_PLACES_API_KEY", raising=False)
+
+
 @pytest.fixture
 def poi_factory():
     return make_poi
