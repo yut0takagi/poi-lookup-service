@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.git/
+.gitignore
+tests/
+exports/
+*.csv
+*.jsonl
+!data/fixtures/*.json
+.env
+.env.*
+uv.lock

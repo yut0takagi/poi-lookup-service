@@ -6,13 +6,12 @@ normalized to the unified POI schema. Requires a Places API key.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 import httpx
 
 from app.categories import NormalizedKeyword
-from app.models import Area, BBoxArea, CircleArea, CityArea, POI, PrefectureArea
+from app.models import POI, Area, BBoxArea, CircleArea, CityArea, PrefectureArea
 from app.normalizer import normalize_google_place
 from app.providers.base import ProviderError
 
@@ -38,9 +37,9 @@ class GooglePlacesProvider:
 
     def __init__(
         self,
-        api_key: Optional[str],
+        api_key: str | None,
         timeout_s: float = 15.0,
-        client: Optional[httpx.AsyncClient] = None,
+        client: httpx.AsyncClient | None = None,
         endpoint: str = DEFAULT_ENDPOINT,
     ):
         if not api_key:
@@ -98,9 +97,9 @@ class GooglePlacesProvider:
 
         owns = self._client is None
         client = self._client or httpx.AsyncClient(timeout=self.timeout_s)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         results: list[POI] = []
-        page_token: Optional[str] = None
+        page_token: str | None = None
         try:
             while len(results) < max_results:
                 body = dict(base_body)

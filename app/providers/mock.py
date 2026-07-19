@@ -7,12 +7,11 @@ no API key and no network. Fixtures live in data/fixtures/mock_pois.json.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional
 
 from app.categories import NormalizedKeyword
-from app.models import Area, POI
+from app.models import POI, Area
 from app.normalizer import extract_postal_code, parse_japanese_address
 
 DEFAULT_FIXTURES_PATH = (
@@ -67,8 +66,8 @@ class MockProvider:
     async def search(
         self,
         query: NormalizedKeyword,
-        area: Optional[Area],
+        area: Area | None,
         max_results: int,
     ) -> list[POI]:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         return [self._to_poi(r, now) for r in self._select(query)]

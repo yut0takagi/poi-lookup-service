@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.cache import InMemoryCache
 from app.categories import CategoryDictionary, NormalizedKeyword, load_categories
@@ -6,7 +6,7 @@ from app.models import POI, PrefectureArea, SearchRequest
 from app.services.search_service import SearchService
 
 DICT = CategoryDictionary(load_categories())
-NOW = datetime(2026, 7, 19, tzinfo=timezone.utc)
+NOW = datetime(2026, 7, 19, tzinfo=UTC)
 
 
 def _poi(place_id, prefecture="東京都", city="渋谷区", lat=35.66, lng=139.70):

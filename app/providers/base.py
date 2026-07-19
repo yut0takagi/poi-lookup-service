@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 from app.categories import NormalizedKeyword
-from app.models import Area, POI
+from app.models import POI, Area
 
 
 @runtime_checkable

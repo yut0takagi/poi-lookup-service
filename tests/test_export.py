@@ -1,10 +1,10 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.export import CSV_COLUMNS, export_filename, to_csv, to_jsonl
 from app.models import PrefectureArea
 
-NOW = datetime(2026, 7, 19, 10, 30, tzinfo=timezone.utc)
+NOW = datetime(2026, 7, 19, 10, 30, tzinfo=UTC)
 
 
 def test_csv_has_utf8_bom(poi_factory):

@@ -1,8 +1,8 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.normalizer import normalize_google_place, parse_japanese_address
 
-NOW = datetime(2026, 7, 19, 10, 30, tzinfo=timezone.utc)
+NOW = datetime(2026, 7, 19, 10, 30, tzinfo=UTC)
 
 
 def test_parse_address_tokyo_ward():

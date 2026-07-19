@@ -10,9 +10,8 @@ import csv
 import io
 import re
 from datetime import datetime
-from typing import Optional
 
-from app.models import Area, BBoxArea, CircleArea, CityArea, POI, PrefectureArea
+from app.models import POI, Area, BBoxArea, CircleArea, CityArea, PrefectureArea
 
 CSV_COLUMNS = [
     "place_id",
@@ -69,7 +68,7 @@ def to_jsonl(pois: list[POI]) -> bytes:
     return text.encode("utf-8")
 
 
-def _area_slug(area: Optional[Area]) -> str:
+def _area_slug(area: Area | None) -> str:
     if area is None:
         return "all"
     if isinstance(area, (PrefectureArea, CityArea)):
@@ -102,7 +101,7 @@ def _romaji_pref(text: str) -> str:
     return _PREF_ROMAJI.get(text, "area")
 
 
-def export_filename(keyword_slug: str, area: Optional[Area], ext: str, now: datetime) -> str:
+def export_filename(keyword_slug: str, area: Area | None, ext: str, now: datetime) -> str:
     date = now.strftime("%Y%m%d")
     kw = re.sub(r"[^0-9A-Za-z_]+", "", keyword_slug) or "poi"
     return f"{kw}_{_area_slug(area)}_{date}.{ext}"

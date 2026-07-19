@@ -8,7 +8,7 @@ API can accept prefecture / city / bbox / circle geo-conditions.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Literal, Optional, Union
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -22,15 +22,15 @@ class POI(BaseModel):
 
     place_id: str
     name: str
-    address: Optional[str] = None
-    prefecture: Optional[str] = None
-    city: Optional[str] = None
-    postal_code: Optional[str] = None
+    address: str | None = None
+    prefecture: str | None = None
+    city: str | None = None
+    postal_code: str | None = None
     lat: float = Field(..., ge=JP_LAT_MIN, le=JP_LAT_MAX)
     lng: float = Field(..., ge=JP_LNG_MIN, le=JP_LNG_MAX)
     category: list[str] = Field(default_factory=list)
-    phone: Optional[str] = None
-    website: Optional[str] = None
+    phone: str | None = None
+    website: str | None = None
     source: str
     source_confidence: float = 1.0
     retrieved_at: datetime
@@ -65,7 +65,7 @@ class CircleArea(BaseModel):
 
 
 Area = Annotated[
-    Union[PrefectureArea, CityArea, BBoxArea, CircleArea],
+    PrefectureArea | CityArea | BBoxArea | CircleArea,
     Field(discriminator="type"),
 ]
 
@@ -78,7 +78,7 @@ ExportFormat = Literal["csv", "jsonl"]
 
 class SearchRequest(BaseModel):
     keyword: str = Field(..., min_length=1)
-    area: Optional[Area] = None
+    area: Area | None = None
     max_results: int = Field(default=60, ge=1, le=200)
     format: OutputFormat = "json"
 
@@ -86,7 +86,7 @@ class SearchRequest(BaseModel):
 class QueryInfo(BaseModel):
     keyword: str
     normalized_keyword: str
-    area: Optional[Area] = None
+    area: Area | None = None
     retrieved_at: datetime
 
 
@@ -98,7 +98,7 @@ class SearchResponse(BaseModel):
 
 class ExportRequest(BaseModel):
     keyword: str = Field(..., min_length=1)
-    area: Optional[Area] = None
+    area: Area | None = None
     format: ExportFormat = "csv"
     max_results: int = Field(default=200, ge=1, le=2000)
     delivery: Literal["inline", "signed_url"] = "inline"
@@ -113,17 +113,17 @@ class ExportJobResponse(BaseModel):
 class JobStatusResponse(BaseModel):
     job_id: str
     status: str
-    signed_url: Optional[str] = None
-    download_path: Optional[str] = None
-    expires_at: Optional[datetime] = None
-    row_count: Optional[int] = None
-    error: Optional[str] = None
+    signed_url: str | None = None
+    download_path: str | None = None
+    expires_at: datetime | None = None
+    row_count: int | None = None
+    error: str | None = None
 
 
 class CategoryEntry(BaseModel):
     key: str
     aliases: list[str] = Field(default_factory=list)
-    google_query: Optional[str] = None
+    google_query: str | None = None
     google_types: list[str] = Field(default_factory=list)
 
 

@@ -10,7 +10,6 @@ Matching strategy (in priority order):
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 import yaml
 from pydantic import BaseModel
@@ -22,7 +21,7 @@ DEFAULT_CATEGORIES_PATH = Path(__file__).resolve().parent.parent / "data" / "cat
 
 class NormalizedKeyword(BaseModel):
     original: str
-    key: Optional[str] = None
+    key: str | None = None
     google_query: str
     google_types: list[str] = []
     matched: bool = False
@@ -64,7 +63,7 @@ class CategoryDictionary:
                 )
 
         # 2. Substring match — longest alias contained in the keyword wins.
-        best: Optional[tuple[int, CategoryEntry]] = None
+        best: tuple[int, CategoryEntry] | None = None
         for alias_lower, entry in self._alias_index:
             if alias_lower and alias_lower in kw:
                 score = len(alias_lower)

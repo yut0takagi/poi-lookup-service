@@ -8,10 +8,10 @@ maps onto GCS objects + signed URLs (delivery="signed_url").
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Callable, Optional
 
 from app.categories import CategoryDictionary
 from app.export import export_filename, to_csv, to_jsonl
@@ -22,7 +22,7 @@ JobStatus = str  # "queued" | "running" | "succeeded" | "failed"
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 @dataclass
@@ -31,14 +31,14 @@ class Job:
     request: ExportRequest
     status: JobStatus = "queued"
     created_at: datetime = field(default_factory=_utcnow)
-    row_count: Optional[int] = None
-    filename: Optional[str] = None
-    download_path: Optional[str] = None
-    signed_url: Optional[str] = None
-    expires_at: Optional[datetime] = None
-    error: Optional[str] = None
-    content: Optional[bytes] = None
-    media_type: Optional[str] = None
+    row_count: int | None = None
+    filename: str | None = None
+    download_path: str | None = None
+    signed_url: str | None = None
+    expires_at: datetime | None = None
+    error: str | None = None
+    content: bytes | None = None
+    media_type: str | None = None
 
     def to_status_response(self) -> JobStatusResponse:
         return JobStatusResponse(
@@ -74,7 +74,7 @@ class JobManager:
         self._jobs[job_id] = job
         return job
 
-    def get(self, job_id: str) -> Optional[Job]:
+    def get(self, job_id: str) -> Job | None:
         return self._jobs.get(job_id)
 
     async def run(self, job_id: str) -> None:

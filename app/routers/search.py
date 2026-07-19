@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Response
 
@@ -25,7 +25,7 @@ async def search(
     if req.format == "csv":
         normalized = container.category_dict.normalize(req.keyword)
         slug = normalized.key or "poi"
-        filename = export_filename(slug, req.area, "csv", datetime.now(timezone.utc))
+        filename = export_filename(slug, req.area, "csv", datetime.now(UTC))
         return Response(
             content=to_csv(resp.results),
             media_type="text/csv; charset=utf-8",

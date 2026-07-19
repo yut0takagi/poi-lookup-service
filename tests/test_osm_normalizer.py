@@ -1,8 +1,8 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.normalizer import normalize_osm_element
 
-NOW = datetime(2026, 7, 19, tzinfo=timezone.utc)
+NOW = datetime(2026, 7, 19, tzinfo=UTC)
 
 
 def test_normalize_node_with_name_and_amenity():

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>POI Lookup Service</title>
+  <style>
+    :root {
+      --bg: #0f1720; --panel: #17212b; --panel-2: #1e2b38; --line: #2a3a49;
+      --fg: #e6edf3; --muted: #8b9bab; --accent: #4c9ffe; --accent-ink: #06203f;
+      --ok: #3fb950; --warn: #d29922;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f7fa; --panel: #ffffff; --panel-2: #f0f3f7; --line: #dfe6ee;
+        --fg: #1b2733; --muted: #5a6b7b; --accent: #1d6fe0; --accent-ink: #ffffff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      padding: 20px 24px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    }
+    header h1 { font-size: 18px; margin: 0; letter-spacing: .3px; }
+    header .tag {
+      font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; padding: 18px; margin-bottom: 18px;
+    }
+    form { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.k { grid-column: span 4; } .field.at { grid-column: span 2; }
+    .field.av { grid-column: span 3; } .field.mx { grid-column: span 1; }
+    .field.fmt { grid-column: span 2; }
+    label { font-size: 12px; color: var(--muted); }
+    input, select, button {
+      font: inherit; color: var(--fg); background: var(--panel-2);
+      border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px;
+    }
+    input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+    .actions { grid-column: span 12; display: flex; gap: 10px; flex-wrap: wrap; }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; cursor: pointer; font-weight: 600; }
+    button.ghost { background: transparent; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: var(--fg); }
+    .status { color: var(--muted); font-size: 13px; margin: 6px 2px; min-height: 18px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+    td.name { white-space: normal; min-width: 200px; font-weight: 600; }
+    td.addr { white-space: normal; min-width: 240px; color: var(--muted); }
+    .badge { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    a { color: var(--accent); }
+    .hidden { display: none; }
+    footer { color: var(--muted); font-size: 12px; padding: 16px 24px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>POI Lookup Service</h1>
+    <span class="tag" id="provider-tag">provider: …</span>
+    <span class="tag"><a href="/docs">API Docs</a></span>
+  </header>
+
+  <main>
+    <div class="panel">
+      <form id="search-form">
+        <div class="field k">
+          <label for="keyword">キーワード（業態 / ブランド）</label>
+          <input id="keyword" placeholder="例: くもん, パチンコ, セブンイレブン" autocomplete="off" required />
+        </div>
+        <div class="field at">
+          <label for="area-type">エリア種別</label>
+          <select id="area-type">
+            <option value="">指定なし</option>
+            <option value="prefecture">都道府県</option>
+            <option value="city">市区町村</option>
+          </select>
+        </div>
+        <div class="field av">
+          <label for="area-value">エリア値</label>
+          <input id="area-value" placeholder="例: 東京都 / 渋谷区" autocomplete="off" disabled />
+        </div>
+        <div class="field mx">
+          <label for="max">件数</label>
+          <input id="max" type="number" min="1" max="200" value="60" />
+        </div>
+        <div class="field fmt">
+          <label for="format">形式</label>
+          <select id="format">
+            <option value="json">画面表示</option>
+            <option value="csv">CSVダウンロード</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit" id="go">検索</button>
+          <button class="ghost" type="button" id="dl-csv">CSVで取得</button>
+        </div>
+      </form>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="panel table-wrap hidden" id="results-panel">
+      <table>
+        <thead>
+          <tr>
+            <th>名称</th><th>住所</th><th>都道府県</th><th>市区町村</th>
+            <th>lat</th><th>lng</th><th>カテゴリ</th><th>source</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    データ出典に Google Places を用いる場合は 30 日キャッシュ制限 (TOS) に従います。OSM データは ODbL。
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const statusEl = $("status");
+
+    function setStatus(msg) { statusEl.textContent = msg || ""; }
+
+    function buildBody(format) {
+      const body = {
+        keyword: $("keyword").value.trim(),
+        max_results: Number($("max").value) || 60,
+        format,
+      };
+      const at = $("area-type").value;
+      const av = $("area-value").value.trim();
+      if (at && av) body.area = { type: at, value: av };
+      return body;
+    }
+
+    $("area-type").addEventListener("change", (e) => {
+      $("area-value").disabled = !e.target.value;
+      if (!e.target.value) $("area-value").value = "";
+    });
+
+    async function loadCategories() {
+      try {
+        const r = await fetch("/v1/categories");
+        const data = await r.json();
+        const chips = $("chips");
+        chips.innerHTML = "";
+        data.categories.forEach((c) => {
+          const label = (c.aliases && c.aliases[0]) || c.key;
+          const el = document.createElement("span");
+          el.className = "chip";
+          el.textContent = label;
+          el.onclick = () => { $("keyword").value = label; };
+          chips.appendChild(el);
+        });
+      } catch (_) { /* ignore */ }
+    }
+
+    async function loadHealth() {
+      try {
+        const r = await fetch("/healthz");
+        const d = await r.json();
+        $("provider-tag").textContent = "provider: " + (d.providers || []).join(", ");
+      } catch (_) { $("provider-tag").textContent = "provider: ?"; }
+    }
+
+    function render(body) {
+      const rows = $("rows");
+      rows.innerHTML = "";
+      body.results.forEach((p) => {
+        const tr = document.createElement("tr");
+        const name = p.website
+          ? `<a href="${p.website}" target="_blank" rel="noreferrer">${p.name}</a>`
+          : p.name;
+        tr.innerHTML =
+          `<td class="name">${name}</td>` +
+          `<td class="addr">${p.address || ""}</td>` +
+          `<td>${p.prefecture || ""}</td>` +
+          `<td>${p.city || ""}</td>` +
+          `<td>${p.lat}</td><td>${p.lng}</td>` +
+          `<td>${(p.category || []).map((c) => `<span class="badge">${c}</span>`).join(" ")}</td>` +
+          `<td><span class="badge">${p.source}</span></td>`;
+        rows.appendChild(tr);
+      });
+      $("results-panel").classList.remove("hidden");
+      setStatus(`${body.count} 件ヒット（正規化キーワード: ${body.query.normalized_keyword}）`);
+    }
+
+    async function doSearch() {
+      const kw = $("keyword").value.trim();
+      if (!kw) { setStatus("キーワードを入力してください"); return; }
+      setStatus("検索中…");
+      $("go").disabled = true;
+      try {
+        const r = await fetch("/v1/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildBody("json")),
+        });
+        if (!r.ok) { setStatus("エラー: " + r.status); return; }
+        render(await r.json());
+      } catch (e) {
+        setStatus("通信エラー: " + e.message);
+      } finally {
+        $("go").disabled = false;
+      }
+    }
+
+    async function downloadCsv() {
+      const kw = $("keyword").value.trim();
+      if (!kw) { setStatus("キーワードを入力してください"); return; }
+      setStatus("CSVを生成中…");
+      try {
+        const r = await fetch("/v1/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildBody("csv")),
+        });
+        if (!r.ok) { setStatus("エラー: " + r.status); return; }
+        const blob = await r.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = (kw || "poi") + ".csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus("CSVをダウンロードしました");
+      } catch (e) {
+        setStatus("通信エラー: " + e.message);
+      }
+    }
+
+    $("search-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if ($("format").value === "csv") downloadCsv(); else doSearch();
+    });
+    $("dl-csv").addEventListener("click", downloadCsv);
+
+    loadCategories();
+    loadHealth();
+  </script>
+</body>
+</html>

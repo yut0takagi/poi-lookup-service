@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -21,7 +21,7 @@ def _poi(**overrides):
         lat=35.6598,
         lng=139.7024,
         source="google_places",
-        retrieved_at=datetime(2026, 7, 19, 10, 30, tzinfo=timezone.utc),
+        retrieved_at=datetime(2026, 7, 19, 10, 30, tzinfo=UTC),
     )
     base.update(overrides)
     return base

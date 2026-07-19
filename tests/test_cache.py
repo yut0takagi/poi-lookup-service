@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.cache import InMemoryCache, make_cache_key
 from app.categories import CategoryDictionary, load_categories
@@ -41,7 +41,7 @@ async def test_get_missing_key_returns_none():
 
 
 async def test_entry_within_ttl_is_returned(poi_factory):
-    clock = FakeClock(datetime(2026, 1, 1, tzinfo=timezone.utc))
+    clock = FakeClock(datetime(2026, 1, 1, tzinfo=UTC))
     cache = InMemoryCache(ttl_seconds=30 * 86400, clock=clock)
     await cache.set("k", [poi_factory()])
     clock.advance(days=29)
@@ -49,7 +49,7 @@ async def test_entry_within_ttl_is_returned(poi_factory):
 
 
 async def test_expired_entry_returns_none(poi_factory):
-    clock = FakeClock(datetime(2026, 1, 1, tzinfo=timezone.utc))
+    clock = FakeClock(datetime(2026, 1, 1, tzinfo=UTC))
     cache = InMemoryCache(ttl_seconds=30 * 86400, clock=clock)
     await cache.set("k", [poi_factory()])
     clock.advance(days=31)

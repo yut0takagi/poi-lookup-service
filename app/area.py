@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from app.models import Area, BBoxArea, CircleArea, CityArea, POI, PrefectureArea
+from app.models import POI, Area, BBoxArea, CircleArea, CityArea, PrefectureArea
 
 EARTH_RADIUS_M = 6_371_000.0
 

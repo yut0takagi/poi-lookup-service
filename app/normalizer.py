@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
-from typing import Optional
 
 from pydantic import ValidationError
 
@@ -34,19 +33,19 @@ _POSTAL_RE = re.compile(r"〒?\s*(\d{3}-\d{4})")
 _CITY_RE = re.compile(r"^(.+?[市区町村])")
 
 
-def extract_postal_code(address: str) -> Optional[str]:
+def extract_postal_code(address: str) -> str | None:
     m = _POSTAL_RE.search(address)
     return m.group(1) if m else None
 
 
-def parse_japanese_address(address: Optional[str]) -> tuple[Optional[str], Optional[str]]:
+def parse_japanese_address(address: str | None) -> tuple[str | None, str | None]:
     if not address:
         return None, None
     # Strip common Places prefixes: "日本、" and postal code.
     cleaned = address.replace("日本、", "").replace("日本 ", "")
     cleaned = _POSTAL_RE.sub("", cleaned).strip()
 
-    prefecture: Optional[str] = None
+    prefecture: str | None = None
     idx = -1
     for pref in PREFECTURES:
         pos = cleaned.find(pref)
@@ -66,8 +65,8 @@ def parse_japanese_address(address: Optional[str]) -> tuple[Optional[str], Optio
 def normalize_google_place(
     place: dict,
     retrieved_at: datetime,
-    query_keyword: Optional[str] = None,
-) -> Optional[POI]:
+    query_keyword: str | None = None,
+) -> POI | None:
     """Map a Google Places (New) `place` object to a `POI`, or None if unusable."""
     place_id = place.get("id")
     if not place_id:
@@ -118,7 +117,7 @@ def normalize_google_place(
 _OSM_CATEGORY_KEYS = ("shop", "amenity", "leisure", "tourism", "office")
 
 
-def normalize_osm_element(element: dict, retrieved_at: datetime) -> Optional[POI]:
+def normalize_osm_element(element: dict, retrieved_at: datetime) -> POI | None:
     """Map an Overpass API element (node/way/relation) to a `POI`, or None."""
     tags = element.get("tags") or {}
     name = tags.get("name") or tags.get("brand")

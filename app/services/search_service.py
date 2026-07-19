@@ -6,7 +6,7 @@ merge + dedup by place_id) -> cache store -> authoritative area filter -> trunca
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.area import filter_pois
 from app.cache import Cache, make_cache_key
@@ -55,6 +55,6 @@ class SearchService:
             keyword=req.keyword,
             normalized_keyword=normalized.google_query,
             area=req.area,
-            retrieved_at=datetime.now(timezone.utc),
+            retrieved_at=datetime.now(UTC),
         )
         return SearchResponse(query=query, count=len(truncated), results=truncated)

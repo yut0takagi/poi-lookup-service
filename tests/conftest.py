@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -16,7 +16,7 @@ def make_poi(**overrides) -> POI:
         lng=139.7024,
         category=["school"],
         source="mock",
-        retrieved_at=datetime(2026, 7, 19, 10, 30, tzinfo=timezone.utc),
+        retrieved_at=datetime(2026, 7, 19, 10, 30, tzinfo=UTC),
     )
     base.update(overrides)
     return POI(**base)

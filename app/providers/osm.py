@@ -6,13 +6,12 @@ relations matching the keyword, restricted to Japan or the requested bbox/circle
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 import httpx
 
 from app.categories import NormalizedKeyword
-from app.models import Area, BBoxArea, CircleArea, POI
+from app.models import POI, Area, BBoxArea, CircleArea
 from app.normalizer import normalize_osm_element
 from app.providers.base import ProviderError
 
@@ -30,7 +29,7 @@ class OverpassProvider:
         self,
         endpoint: str = DEFAULT_ENDPOINT,
         timeout_s: float = 25.0,
-        client: Optional[httpx.AsyncClient] = None,
+        client: httpx.AsyncClient | None = None,
     ):
         self.endpoint = endpoint
         self.timeout_s = timeout_s
@@ -72,7 +71,7 @@ class OverpassProvider:
         ql = self._build_query(query, area, max_results)
         owns = self._client is None
         client = self._client or httpx.AsyncClient(timeout=self.timeout_s)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         try:
             try:
                 resp = await client.post(self.endpoint, data={"data": ql})

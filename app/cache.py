@@ -8,18 +8,19 @@ Firestore/Redis be swapped in for production; `InMemoryCache` is the local defau
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Callable, Optional, Protocol
+from datetime import UTC, datetime
+from typing import Protocol
 
 from app.categories import NormalizedKeyword
-from app.models import Area, POI
+from app.models import POI, Area
 
 THIRTY_DAYS_SECONDS = 30 * 86400
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def make_cache_key(
@@ -36,7 +37,7 @@ def make_cache_key(
 
 
 class Cache(Protocol):
-    async def get(self, key: str) -> Optional[list[POI]]:
+    async def get(self, key: str) -> list[POI] | None:
         ...
 
     async def set(self, key: str, results: list[POI]) -> None:
@@ -55,7 +56,7 @@ class InMemoryCache:
     clock: Callable[[], datetime] = _utcnow
     _store: dict[str, _Entry] = field(default_factory=dict)
 
-    async def get(self, key: str) -> Optional[list[POI]]:
+    async def get(self, key: str) -> list[POI] | None:
         entry = self._store.get(key)
         if entry is None:
             return None

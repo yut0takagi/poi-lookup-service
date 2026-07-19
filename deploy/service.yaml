@@ -1,0 +1,42 @@
+# Cloud Run service manifest (Knative). Deploy with:
+#   gcloud run services replace deploy/service.yaml --region asia-northeast1
+# Placeholders PROJECT_ID / REGION are substituted by deploy.sh.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: poi-lookup-service
+  labels:
+    app: poi-lookup-service
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "5"
+        run.googleapis.com/cpu-throttling: "true"
+    spec:
+      containerConcurrency: 40
+      timeoutSeconds: 60
+      containers:
+        - image: REGION-docker.pkg.dev/PROJECT_ID/poi/poi-lookup-service:latest
+          ports:
+            - containerPort: 8080
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          env:
+            - name: POI_PROVIDER
+              value: "google"
+            - name: POI_PLACES_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: places-api-key
+                  key: latest
+            - name: POI_CACHE_TTL_SECONDS
+              value: "2592000"
+            - name: POI_API_KEYS_RAW
+              valueFrom:
+                secretKeyRef:
+                  name: poi-api-keys
+                  key: latest
