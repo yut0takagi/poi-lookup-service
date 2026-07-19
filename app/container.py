@@ -29,6 +29,8 @@ def build_providers(settings: Settings) -> list[Provider]:
                 GooglePlacesProvider(
                     api_key=settings.places_api_key,
                     timeout_s=settings.request_timeout_s,
+                    contact_fields=settings.places_contact_fields,
+                    monthly_limit=settings.places_monthly_limit,
                 )
             )
         elif name == "osm":

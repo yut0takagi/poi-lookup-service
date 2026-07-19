@@ -12,7 +12,7 @@ from app.area import filter_pois
 from app.cache import Cache, make_cache_key
 from app.categories import CategoryDictionary
 from app.models import POI, QueryInfo, SearchRequest, SearchResponse
-from app.providers.base import Provider
+from app.providers.base import Provider, ProviderError
 
 
 class SearchService:
@@ -35,7 +35,13 @@ class SearchService:
     async def _resolve(self, normalized, area, max_results) -> list[POI]:
         merged: dict[str, POI] = {}
         for provider in self.providers:
-            for poi in await provider.search(normalized, area, max_results):
+            try:
+                pois = await provider.search(normalized, area, max_results)
+            except ProviderError:
+                # e.g. quota/budget/auth failure — skip this provider and let
+                # the next (often the free OSM fallback) supply results.
+                continue
+            for poi in pois:
                 merged.setdefault(poi.place_id, poi)
         return list(merged.values())
 

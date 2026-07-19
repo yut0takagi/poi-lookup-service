@@ -11,6 +11,12 @@ class Settings(BaseSettings):
     # "mock" | "google" | "osm" | combinations joined with "+" (e.g. "google+osm")
     provider: str = "mock"
     places_api_key: str | None = None
+    # Request Enterprise-tier contact fields (phone/website). Default False keeps
+    # requests in the cheaper Text Search Pro SKU (5,000 free calls/month).
+    places_contact_fields: bool = False
+    # In-app monthly billable-call cap for Google Places (0 = unlimited). When
+    # reached, the service falls back to free providers (OSM) if configured.
+    places_monthly_limit: int = 0
     osm_overpass_url: str = "https://overpass-api.de/api/interpreter"
     cache_ttl_seconds: int = THIRTY_DAYS_SECONDS
     request_timeout_s: float = 15.0

@@ -141,7 +141,35 @@ tests/                 pytest（89 件）
    ```
    `GET /healthz` の `providers` が `["google_places"]` になれば実データ経由です。
 
-> コスト: Text Search / Place Details は従量課金（$5/1000req 目安）。`POI_CACHE_TTL_SECONDS`（既定30日）でキャッシュし、都道府県フル走査ではなく対象商圏に絞ると月 $200 以下も可能（README §8 参照）。
+### 0.8 無料枠で使う / 課金を止める（コスト制御）
+
+Google Places (New) は 2025-03 から **SKU 別の月次無料枠**（超過後に従量課金）。多層で守る。
+
+**① 無料枠を最大化（Pro SKU に留める）**
+Text Search は取得フィールドで課金 SKU が変わり、**最上位フィールドで課金**される。
+- Pro（`location` / `formattedAddress` / `types`）: **月 5,000 回無料**
+- Enterprise（`phone` / `website` 等の連絡先）: **月 1,000 回無料**（単価も高い）
+
+→ 既定で連絡先フィールドを**取得しない**（`POI_PLACES_CONTACT_FIELDS=false`）。電話/URLが必要な時だけ `true`。
+
+**② アプリ側の月次コール上限＋無料フォールバック**
+```bash
+POI_PLACES_MONTHLY_LIMIT=4500     # 5,000未満で自動停止（0=無制限）
+POI_PROVIDER=google+osm           # 上限到達で無料の OSM に自動フォールバック
+```
+上限到達後は Google を呼ばず、`osm` があればそちらで結果を返す（`google` 単独なら空を返して**課金しない**）。
+※ この上限はプロセス内メモリのため再起動でリセット。確実な保証は下記③。
+
+**③ GCP 側でハードキャップ（本命の保証）**
+コンソール → 「API とサービス → Places API (New) → 割り当てと上限」→ **1 日あたりのリクエスト数**を上限設定（例: 150/日 ≈ 4,500/月）。超過分は Google が 429 で拒否し、**課金は発生しない**。
+予算アラートも併用推奨: 「お支払い → 予算とアラート」で $1 等の予算を作成（アラートのみ・停止はしない）。
+
+**④ 完全無料で運用**
+```bash
+POI_PROVIDER=osm     # Google を一切使わない（OpenStreetMap のみ・ODbL）
+```
+
+> 現在の `.env` は `POI_PLACES_MONTHLY_LIMIT=4500` / 連絡先フィールド off に設定済み。まず①②で無料枠内、③で万一の暴発も遮断できる。
 
 ---
 
