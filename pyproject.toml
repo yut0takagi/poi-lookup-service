@@ -31,6 +31,10 @@ packages = ["app"]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 addopts = "-q"
+filterwarnings = [
+    "error",
+    "ignore:Using .httpx. with .starlette.testclient. is deprecated:Warning",
+]
 
 [tool.ruff]
 line-length = 100
