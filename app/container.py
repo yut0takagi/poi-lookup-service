@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from app.cache import Cache, InMemoryCache
 from app.categories import CategoryDictionary, load_categories
 from app.config import Settings
+from app.jobs import JobManager
 from app.providers.base import Provider
 from app.providers.mock import MockProvider
 from app.services.search_service import SearchService
@@ -52,6 +53,7 @@ class Container:
     category_dict: CategoryDictionary
     cache: Cache
     search_service: SearchService
+    job_manager: JobManager
 
 
 def build_container(settings: Settings | None = None) -> Container:
@@ -62,9 +64,15 @@ def build_container(settings: Settings | None = None) -> Container:
     search_service = SearchService(
         providers=providers, cache=cache, category_dict=category_dict
     )
+    job_manager = JobManager(
+        search_service=search_service,
+        category_dict=category_dict,
+        export_dir=settings.export_dir,
+    )
     return Container(
         settings=settings,
         category_dict=category_dict,
         cache=cache,
         search_service=search_service,
+        job_manager=job_manager,
     )

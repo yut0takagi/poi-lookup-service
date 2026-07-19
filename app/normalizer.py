@@ -112,3 +112,63 @@ def normalize_google_place(
     except ValidationError:
         # e.g. coordinates outside the Japan bounding box.
         return None
+
+
+# OSM tag keys whose *values* describe the business category.
+_OSM_CATEGORY_KEYS = ("shop", "amenity", "leisure", "tourism", "office")
+
+
+def normalize_osm_element(element: dict, retrieved_at: datetime) -> Optional[POI]:
+    """Map an Overpass API element (node/way/relation) to a `POI`, or None."""
+    tags = element.get("tags") or {}
+    name = tags.get("name") or tags.get("brand")
+    if not name:
+        return None
+
+    if "lat" in element and "lon" in element:
+        lat, lng = element["lat"], element["lon"]
+    else:
+        center = element.get("center") or {}
+        lat, lng = center.get("lat"), center.get("lon")
+    if lat is None or lng is None:
+        return None
+
+    place_id = f"osm:{element.get('type', 'node')}/{element.get('id')}"
+
+    prefecture = tags.get("addr:province") or tags.get("addr:state")
+    city = tags.get("addr:city")
+    address_parts = [
+        tags.get("addr:province") or tags.get("addr:state"),
+        tags.get("addr:city"),
+        tags.get("addr:suburb"),
+        tags.get("addr:neighbourhood"),
+        tags.get("addr:block_number"),
+        tags.get("addr:housenumber"),
+    ]
+    address = tags.get("addr:full") or "".join(p for p in address_parts if p) or None
+    if (prefecture is None or city is None) and address:
+        p2, c2 = parse_japanese_address(address)
+        prefecture = prefecture or p2
+        city = city or c2
+
+    category = [tags[k] for k in _OSM_CATEGORY_KEYS if k in tags]
+
+    try:
+        return POI(
+            place_id=place_id,
+            name=name,
+            address=address,
+            prefecture=prefecture,
+            city=city,
+            postal_code=tags.get("addr:postcode"),
+            lat=lat,
+            lng=lng,
+            category=category,
+            phone=tags.get("phone") or tags.get("contact:phone"),
+            website=tags.get("website") or tags.get("contact:website"),
+            source="osm",
+            source_confidence=0.6,
+            retrieved_at=retrieved_at,
+        )
+    except ValidationError:
+        return None
