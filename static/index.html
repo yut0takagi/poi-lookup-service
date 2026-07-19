@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>POI Lookup Service</title>
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css" />
 <style>
   :root {
     --paper: #f5f7f6;
@@ -156,7 +157,24 @@
   aside.map { padding: 14px; position: sticky; top: 14px; }
   aside.map h3 { margin: 0 0 2px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
   aside.map .cap { font-size: 12px; color: var(--muted); margin: 0 0 10px; font-family: var(--mono); }
-  canvas { width: 100%; height: 300px; display: block; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); }
+  #map { width: 100%; height: 320px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); z-index: 0; }
+  .leaflet-container { font-family: var(--sans); background: var(--panel-2); }
+  .leaflet-control-attribution { font-size: 10px; background: rgba(255,255,255,0.7); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+  .leaflet-popup-content { font-size: 13px; line-height: 1.5; margin: 10px 12px; }
+  .leaflet-popup-content b { color: var(--ink); }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+  .leaflet-bar a { background: var(--panel); color: var(--ink); border-bottom-color: var(--line); }
+  .leaflet-bar a:hover { background: var(--panel-2); }
+  /* Dark theme: tint OSM raster tiles + control chrome */
+  @media (prefers-color-scheme: dark) {
+    .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.95); }
+    .leaflet-control-attribution { background: rgba(19,29,32,0.7); }
+  }
+  :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.95); }
+  :root[data-theme="dark"] .leaflet-control-attribution { background: rgba(19,29,32,0.7); }
+  :root[data-theme="light"] .leaflet-tile-pane { filter: none; }
+  :root[data-theme="light"] .leaflet-control-attribution { background: rgba(255,255,255,0.7); }
 
   footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint); font-size: 12px; line-height: 1.7; }
   footer code { font-family: var(--mono); background: var(--panel-2); padding: 1px 5px; border-radius: 4px; color: var(--muted); }
@@ -233,9 +251,9 @@
     </section>
 
     <aside class="panel map" id="mapcard" hidden>
-      <h3>座標プレビュー</h3>
+      <h3>地図</h3>
       <p class="cap" id="mapcap">ヒットした施設の位置</p>
-      <canvas id="scatter" width="620" height="600" aria-label="検索結果の座標散布図"></canvas>
+      <div id="map" aria-label="検索結果の地図"></div>
     </aside>
   </div>
 
@@ -251,6 +269,7 @@
   </footer>
 </div>
 
+<script src="/static/vendor/leaflet/leaflet.js"></script>
 <script>
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -341,48 +360,50 @@
         '<td><span class="src ' + srcClass(p.source) + '">' + escapeHtml(p.source) + "</span></td>";
       rows.appendChild(tr);
     }
-    $("mapcap").textContent = results.length + " 施設の位置（座標フィット）";
-    drawScatter(results);
+    $("mapcap").textContent = results.length + " 施設の位置（クリックで詳細）";
+    renderMap(results);
   }
 
   function cssVar(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
 
-  function drawScatter(results) {
-    const canvas = $("scatter"), ctx = canvas.getContext("2d");
-    const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
-    const line = cssVar("--line"), accent = cssVar("--accent"), muted = cssVar("--faint");
+  let _map = null, _markers = null;
+  function ensureMap() {
+    if (_map) return _map;
+    _map = L.map("map", { scrollWheelZoom: true }).setView([36.5, 138.0], 5);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(_map);
+    _markers = L.layerGroup().addTo(_map);
+    return _map;
+  }
 
-    ctx.strokeStyle = line; ctx.lineWidth = 1;
-    for (let i = 1; i < 6; i++) {
-      const x = (W / 6) * i, y = (H / 6) * i;
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    }
-    if (!results.length) return;
-
-    let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+  function renderMap(results) {
+    const map = ensureMap();
+    _markers.clearLayers();
+    const accent = cssVar("--accent") || "#0e7c86";
+    const pts = [];
     for (const p of results) {
-      minLat = Math.min(minLat, p.lat); maxLat = Math.max(maxLat, p.lat);
-      minLng = Math.min(minLng, p.lng); maxLng = Math.max(maxLng, p.lng);
+      const lat = Number(p.lat), lng = Number(p.lng);
+      if (!isFinite(lat) || !isFinite(lng)) continue;
+      const marker = L.circleMarker([lat, lng], {
+        radius: 7, color: accent, weight: 2, fillColor: accent, fillOpacity: 0.5,
+      });
+      marker.bindPopup(
+        "<b>" + escapeHtml(p.name) + "</b><br>" +
+        escapeHtml(p.address || "") + "<br>" +
+        '<span style="color:var(--muted)">' + escapeHtml(p.source) + " · " +
+        lat.toFixed(4) + ", " + lng.toFixed(4) + "</span>"
+      );
+      marker.addTo(_markers);
+      pts.push([lat, lng]);
     }
-    const padLat = (maxLat - minLat) * 0.18 || 0.05;
-    const padLng = (maxLng - minLng) * 0.18 || 0.05;
-    minLat -= padLat; maxLat += padLat; minLng -= padLng; maxLng += padLng;
-    const spanLat = maxLat - minLat, spanLng = maxLng - minLng, pad = 26;
-    const toXY = (lat, lng) => [
-      pad + ((lng - minLng) / spanLng) * (W - 2 * pad),
-      pad + ((maxLat - lat) / spanLat) * (H - 2 * pad),
-    ];
-    for (const p of results) {
-      const [x, y] = toXY(p.lat, p.lng);
-      ctx.globalAlpha = 0.22; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fillStyle = accent; ctx.fill();
-      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fillStyle = accent; ctx.fill();
-    }
-    ctx.fillStyle = muted; ctx.font = "600 11px " + cssVar("--mono");
-    ctx.fillText("N↑", 10, 18);
+    if (pts.length === 1) map.setView(pts[0], 14);
+    else if (pts.length > 1) map.fitBounds(pts, { padding: [28, 28], maxZoom: 15 });
+    // The map container starts hidden; fix its measured size once shown.
+    setTimeout(() => map.invalidateSize(), 0);
   }
 
   async function doSearch() {
