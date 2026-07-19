@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# uv
+uv.lock
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.key
+service-account*.json
+
+# Local data / build artifacts
+/exports/
+*.csv
+*.jsonl
+!data/fixtures/*.jsonl
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

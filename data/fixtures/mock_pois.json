@@ -1,0 +1,152 @@
+[
+  {
+    "category_key": "kumon",
+    "place_id": "mock_kumon_001",
+    "name": "公文式 渋谷宮下教室",
+    "address": "東京都渋谷区渋谷1-2-3",
+    "lat": 35.6598, "lng": 139.7024,
+    "types": ["school", "primary_school"],
+    "phone": "03-1234-5678",
+    "website": "https://example.com/kumon-shibuya"
+  },
+  {
+    "category_key": "kumon",
+    "place_id": "mock_kumon_002",
+    "name": "公文式 新宿西口教室",
+    "address": "東京都新宿区西新宿1-1-5",
+    "lat": 35.6896, "lng": 139.6995,
+    "types": ["school"],
+    "phone": "03-2222-3333",
+    "website": null
+  },
+  {
+    "category_key": "kumon",
+    "place_id": "mock_kumon_003",
+    "name": "公文式 横浜駅前教室",
+    "address": "神奈川県横浜市西区南幸1-1-1",
+    "lat": 35.4657, "lng": 139.6220,
+    "types": ["school"],
+    "phone": "045-111-2222",
+    "website": null
+  },
+  {
+    "category_key": "kumon",
+    "place_id": "mock_kumon_004",
+    "name": "公文式 梅田教室",
+    "address": "大阪府大阪市北区梅田2-2-2",
+    "lat": 34.7025, "lng": 135.4959,
+    "types": ["school"],
+    "phone": "06-3333-4444",
+    "website": null
+  },
+  {
+    "category_key": "pachinko",
+    "place_id": "mock_pachinko_001",
+    "name": "マルハン 渋谷店",
+    "address": "東京都渋谷区道玄坂2-6-17",
+    "lat": 35.6580, "lng": 139.6970,
+    "types": ["amusement_center"],
+    "phone": "03-5555-6666",
+    "website": null
+  },
+  {
+    "category_key": "pachinko",
+    "place_id": "mock_pachinko_002",
+    "name": "パチンコ ガイア 横浜西口店",
+    "address": "神奈川県横浜市西区南幸2-1-1",
+    "lat": 35.4665, "lng": 139.6210,
+    "types": ["amusement_center"],
+    "phone": "045-777-8888",
+    "website": null
+  },
+  {
+    "category_key": "convenience_store",
+    "place_id": "mock_conv_001",
+    "name": "セブン-イレブン 渋谷区役所前店",
+    "address": "東京都渋谷区宇田川町1-1",
+    "lat": 35.6615, "lng": 139.6980,
+    "types": ["convenience_store"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "convenience_store",
+    "place_id": "mock_conv_002",
+    "name": "ローソン 新宿三丁目店",
+    "address": "東京都新宿区新宿3-1-1",
+    "lat": 35.6912, "lng": 139.7050,
+    "types": ["convenience_store"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "convenience_store",
+    "place_id": "mock_conv_003",
+    "name": "セイコーマート 札幌大通店",
+    "address": "北海道札幌市中央区大通西3-1",
+    "lat": 43.0605, "lng": 141.3540,
+    "types": ["convenience_store"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "drugstore",
+    "place_id": "mock_drug_001",
+    "name": "マツモトキヨシ 渋谷センター街店",
+    "address": "東京都渋谷区宇田川町25-6",
+    "lat": 35.6605, "lng": 139.6985,
+    "types": ["drugstore", "pharmacy"],
+    "phone": "03-9999-0000",
+    "website": null
+  },
+  {
+    "category_key": "drugstore",
+    "place_id": "mock_drug_002",
+    "name": "スギ薬局 名古屋栄店",
+    "address": "愛知県名古屋市中区栄3-1-1",
+    "lat": 35.1680, "lng": 136.9080,
+    "types": ["drugstore", "pharmacy"],
+    "phone": "052-123-4567",
+    "website": null
+  },
+  {
+    "category_key": "cafe",
+    "place_id": "mock_cafe_001",
+    "name": "スターバックスコーヒー 渋谷スクランブル交差点店",
+    "address": "東京都渋谷区宇田川町24-1",
+    "lat": 35.6595, "lng": 139.6990,
+    "types": ["cafe", "coffee_shop"],
+    "phone": null,
+    "website": "https://example.com/starbucks-shibuya"
+  },
+  {
+    "category_key": "cafe",
+    "place_id": "mock_cafe_002",
+    "name": "コメダ珈琲店 新宿御苑前店",
+    "address": "東京都新宿区新宿1-2-3",
+    "lat": 35.6880, "lng": 139.7100,
+    "types": ["cafe", "coffee_shop"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "supermarket",
+    "place_id": "mock_super_001",
+    "name": "ライフ 渋谷東店",
+    "address": "東京都渋谷区東2-1-1",
+    "lat": 35.6520, "lng": 139.7080,
+    "types": ["supermarket", "grocery_store"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "electronics_store",
+    "place_id": "mock_elec_001",
+    "name": "ビックカメラ 新宿西口店",
+    "address": "東京都新宿区西新宿1-5-1",
+    "lat": 35.6905, "lng": 139.6975,
+    "types": ["electronics_store"],
+    "phone": "03-4444-5555",
+    "website": null
+  }
+]
