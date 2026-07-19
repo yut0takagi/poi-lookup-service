@@ -102,6 +102,37 @@ tests/                 pytest（89 件）
 
 デプロイ手順は [`deploy/`](deploy/) 参照（`deploy/deploy.sh` で Cloud Build → Cloud Run、`deploy/bigquery_schema.sql` で DWH テーブル作成）。
 
+### 0.7 Google Places を使う（実データ）
+
+1. **GCP セットアップ**（一度だけ）
+   ```bash
+   gcloud services enable places-backend.googleapis.com     # Places API (New)
+   # APIキーを発行し、places.googleapis.com への利用に制限する
+   gcloud alpha services api-keys create --display-name="poi-places"
+   ```
+   コンソールなら「APIとサービス → 認証情報 → APIキー作成」→ **API制限で "Places API (New)" を選択**。課金有効化が必須です。
+
+2. **キーを設定**
+   ```bash
+   export POI_PLACES_API_KEY=xxxxx
+   export POI_PROVIDER=google        # または google+osm（OSMで補完）
+   ```
+
+3. **ワンショットで疎通確認**
+   ```bash
+   python scripts/try_google.py "くもん" 東京都
+   make try-google ARGS="パチンコ 神奈川県"
+   ```
+   キー未設定や API 無効時は原因（Places API 有効化 / 課金 / キー制限）を案内します。
+
+4. **サーバを実プロバイダで起動**
+   ```bash
+   make run-google      # POI_PROVIDER=google で uvicorn 起動
+   ```
+   `GET /healthz` の `providers` が `["google_places"]` になれば実データ経由です。
+
+> コスト: Text Search / Place Details は従量課金（$5/1000req 目安）。`POI_CACHE_TTL_SECONDS`（既定30日）でキャッシュし、都道府県フル走査ではなく対象商圏に絞ると月 $200 以下も可能（README §8 参照）。
+
 ---
 
 ## 1. サービス概要

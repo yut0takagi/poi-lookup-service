@@ -18,6 +18,14 @@ fmt:
 run:
 	$(VENV)/uvicorn app.main:app --reload --port 8000
 
+# Run against the real Google Places API (needs POI_PLACES_API_KEY in env/.env).
+run-google:
+	POI_PROVIDER=google $(VENV)/uvicorn app.main:app --reload --port 8000
+
+# One-shot live check, e.g.: make try-google ARGS="くもん 東京都"
+try-google:
+	$(VENV)/python scripts/try_google.py $(ARGS)
+
 docker-build:
 	docker build -f deploy/Dockerfile -t poi-lookup-service .
 
