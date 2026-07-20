@@ -6,11 +6,11 @@ the normalized results. Use it to confirm your key/billing/API are set up.
 
 Usage:
     export POI_PLACES_API_KEY=xxxxx
-    python scripts/try_google.py "くもん" 東京都
-    python scripts/try_google.py "パチンコ" 神奈川県 --max 30
+    python scripts/try_google.py "カフェ" 東京都
+    python scripts/try_google.py "書店" 神奈川県 --max 30
 
 Args:
-    keyword          business keyword (e.g. くもん, パチンコ, セブンイレブン)
+    keyword          business keyword (e.g. カフェ, 書店, ドラッグストア)
     prefecture       optional prefecture to bias/append (e.g. 東京都)
     --max N          max results (default 20)
 """

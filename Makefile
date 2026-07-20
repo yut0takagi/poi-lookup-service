@@ -22,7 +22,7 @@ run:
 run-google:
 	POI_PROVIDER=google $(VENV)/uvicorn app.main:app --reload --port 8000
 
-# One-shot live check, e.g.: make try-google ARGS="くもん 東京都"
+# One-shot live check, e.g.: make try-google ARGS="カフェ 東京都"
 try-google:
 	$(VENV)/python scripts/try_google.py $(ARGS)
 

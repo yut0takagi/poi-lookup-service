@@ -20,22 +20,22 @@ async def test_provider_name(provider):
 
 
 async def test_search_matched_category_returns_only_that_category(provider):
-    results = await provider.search(norm("くもん"), area=None, max_results=100)
+    results = await provider.search(norm("カフェ"), area=None, max_results=100)
     assert len(results) >= 3
-    assert all("公文" in p.name for p in results)
+    assert all("カフェ" in p.name for p in results)
     assert all(p.source == "mock" for p in results)
 
 
 async def test_search_parses_prefecture_and_city(provider):
-    results = await provider.search(norm("くもん"), area=None, max_results=100)
-    yokohama = next(p for p in results if p.place_id == "mock_kumon_003")
+    results = await provider.search(norm("カフェ"), area=None, max_results=100)
+    yokohama = next(p for p in results if p.place_id == "mock_cafe_003")
     assert yokohama.prefecture == "神奈川県"
     assert yokohama.city == "横浜市"
 
 
 async def test_search_passthrough_matches_name_substring(provider):
-    results = await provider.search(norm("マルハン"), area=None, max_results=100)
-    assert any(p.place_id == "mock_pachinko_001" for p in results)
+    results = await provider.search(norm("スクランブル"), area=None, max_results=100)
+    assert any(p.place_id == "mock_cafe_001" for p in results)
 
 
 async def test_search_unknown_returns_empty(provider):

@@ -1,8 +1,8 @@
 # POI Lookup Service 設計ドキュメント
 
-キーワード（例: `くもん`, `パチンコ`, `セブンイレブン`）から、日本国内の店舗・施設について **店舗名 / 住所 / 座標(lat, lng) / 業態タグ** などを取得し、CSV / JSON で返すサービスの設計書。
+キーワード（例: `カフェ`, `書店`, `コンビニエンスストア`）から、日本国内の店舗・施設について **店舗名 / 住所 / 座標(lat, lng) / 業態タグ** などを取得し、CSV / JSON で返すサービスの設計書。
 
-> **実装ステータス**: 本リポジトリには設計書に加えて **動作する実装** が含まれています（FastAPI, Python 3.12, テスト 89 件パス）。
+> **実装ステータス**: 本リポジトリには設計書に加えて **動作する実装** が含まれています（FastAPI, Python 3.12, テスト 95 件パス）。
 > 既定では **APIキー不要のモックプロバイダ** で完全にオフライン動作します。`POI_PROVIDER=google` に切り替えると実際の Google Places API を、`osm` で OpenStreetMap Overpass を使います。
 
 ---
@@ -27,12 +27,12 @@ make run                # = uvicorn app.main:app --reload --port 8000
 # キーワード検索（JSON）
 curl -s -X POST localhost:8000/v1/search \
   -H 'Content-Type: application/json' \
-  -d '{"keyword":"くもん","area":{"type":"prefecture","value":"神奈川県"}}' | jq
+  -d '{"keyword":"カフェ","area":{"type":"prefecture","value":"神奈川県"}}' | jq
 
 # CSV ダウンロード（UTF-8 BOM / CRLF / カテゴリは | 区切り）
 curl -s -X POST localhost:8000/v1/search \
   -H 'Content-Type: application/json' \
-  -d '{"keyword":"パチンコ","format":"csv"}' -o pachinko.csv
+  -d '{"keyword":"書店","format":"csv"}' -o bookstore.csv
 
 # 非同期エクスポート（ジョブ作成 → ポーリング → ダウンロード）
 JOB=$(curl -s -X POST localhost:8000/v1/export \
@@ -58,7 +58,7 @@ cp .env.example .env
 ### 0.4 テスト / Lint / Docker
 
 ```bash
-make test          # pytest（89 件、外部通信なし・warnings-as-errors）
+make test          # pytest（95 件、外部通信なし・warnings-as-errors）
 make lint          # ruff
 make docker-build && make docker-run   # コンテナ起動（:8080）
 ```
@@ -97,7 +97,7 @@ data/
   fixtures/            モックプロバイダ用 POI データ
 static/index.html      単一ファイル Web UI
 deploy/                Dockerfile / Cloud Run / BigQuery DDL / スクリプト
-tests/                 pytest（89 件）
+tests/                 pytest（95 件）
 ```
 
 デプロイ手順は [`deploy/`](deploy/) 参照（`deploy/deploy.sh` で Cloud Build → Cloud Run、`deploy/bigquery_schema.sql` で DWH テーブル作成）。
@@ -130,8 +130,8 @@ tests/                 pytest（89 件）
 
 3. **ワンショットで疎通確認**
    ```bash
-   python scripts/try_google.py "くもん" 東京都
-   make try-google ARGS="パチンコ 神奈川県"
+   python scripts/try_google.py "カフェ" 東京都
+   make try-google ARGS="書店 神奈川県"
    ```
    キー未設定や API 無効時は原因（Places API 有効化 / 課金 / キー制限）を案内します。
 
@@ -179,10 +179,10 @@ POI_PROVIDER=osm     # Google を一切使わない（OpenStreetMap のみ・ODb
 - 入力: 業態キーワード（フリーテキスト） + 任意の地理条件（都道府県、緯度経度+半径、境界ボックスなど）
 - 出力: 該当施設のリスト（`name`, `address`, `lat`, `lng`, `category`, `source`, `retrieved_at`）を CSV / JSON で返却
 - 用途:
-  - リテールメディア案件の商圏分析（例: スギ薬局周辺の学習塾密度）
-  - 出稿ターゲティングのためのオーディエンス設計インプット
-  - 内部分析ツール（BigQuery へロードして SQL 分析）
-  - 社内での「業態別 POI カタログ」化
+  - 商圏分析（例: ある地点の周辺にある特定業態の密度を調べる）
+  - 出店・エリア戦略の検討インプット
+  - 分析基盤連携（BigQuery へロードして SQL 分析）
+  - 「業態別 POI カタログ」の作成
 
 ### 1.2 スコープ
 | In Scope | Out of Scope |
@@ -199,8 +199,8 @@ POI_PROVIDER=osm     # Google を一切使わない（OpenStreetMap のみ・ODb
 
 ### UC-1. アナリストが業態別 POI 一覧を落としたい
 ```
-入力: keyword="くもん", prefecture="東京都", format="csv"
-出力: kumon_tokyo_20260719.csv (name, address, lat, lng, category, ...)
+入力: keyword="カフェ", prefecture="東京都", format="csv"
+出力: cafe_tokyo_20260719.csv (name, address, lat, lng, category, ...)
 ```
 
 ### UC-2. BigQuery に定期取り込み
@@ -209,8 +209,8 @@ Cloud Scheduler → Cloud Run → Places API → GCS(JSONL) → BigQuery Load
 ```
 週次で更新。差分は `retrieved_at` で管理。
 
-### UC-3. 提案書自動化スキルと連携
-既存の `sugi-cainz-haishin-junbi` などの内部スキルから REST 経由で呼び出し、商圏内 POI を提案書に自動挿入。
+### UC-3. 他ツールから API 連携
+レポート生成ツールやワークフローから REST 経由で呼び出し、商圏内 POI を成果物へ自動挿入。
 
 ---
 
@@ -221,7 +221,7 @@ Cloud Scheduler → Cloud Run → Places API → GCS(JSONL) → BigQuery Load
 | ソース | 業態カバレッジ | 座標精度 | 商用利用 | コスト | 備考 |
 |---|---|---|---|---|---|
 | **Google Places API (New)** | ◎ | ◎ | ○（TOS遵守） | 従量課金 | Text Search / Nearby Search。**キャッシュは 30日まで**（TOS 制約）。POI 名・住所・座標・カテゴリ・営業時間まで揃う |
-| **OpenStreetMap (Overpass API)** | ○（地方は疎） | ○ | ◎（ODbL） | 無料 | 業態タグは `shop=*`, `amenity=*`, `leisure=*`。`brand=くもん` などブランドタグで絞れる場合あり |
+| **OpenStreetMap (Overpass API)** | ○（地方は疎） | ○ | ◎（ODbL） | 無料 | 業態タグは `shop=*`, `amenity=*`, `leisure=*`。`brand=*` などのタグで絞れる場合あり |
 | **国土地理院 地理院地図 / 基盤地図情報** | △（施設限定） | ◎ | ◎ | 無料 | 座標基準として補正用に有用 |
 | **e-Stat / 経済センサス** | △（業種コード単位、店舗名なし） | ×（メッシュ集計） | ◎ | 無料 | 密度分布の把握用 |
 | **iタウンページ等の民間 DB** | ◎ | ○ | 契約要 | 有償 | スクレイピングは規約違反リスク大。使うなら正規契約 |
@@ -233,7 +233,7 @@ Cloud Scheduler → Cloud Run → Places API → GCS(JSONL) → BigQuery Load
 - **メタ**: e-Stat 業種コード表 — キーワードを業種コードにマッピングする辞書として
 
 ### 3.2 Google Places API を主軸にする理由
-- くもん、パチンコ、コンビニ、ドラッグストア等の商業 POI カバレッジが日本で最も高い
+- カフェ、書店、コンビニ、ドラッグストア等の商業 POI カバレッジが日本で最も高い
 - `types` + `textQuery` の組み合わせで業態絞り込みが正確
 - Field Mask で必要フィールドだけ引けるため、コスト最適化しやすい
 
@@ -293,7 +293,7 @@ Cloud Scheduler → Cloud Run → Places API → GCS(JSONL) → BigQuery Load
 
 ### 4.3 リクエスト → レスポンス フロー
 1. クライアントが `POST /search` に `{keyword, area, format}` を投げる
-2. `keyword` を **業態辞書** で正規化（`くもん` → `Kumon`, `KUMON`, `公文式`, type=`school`）
+2. `keyword` を **業態辞書** で正規化（`カフェ` → query=`カフェ`, types=`cafe`/`coffee_shop`）
 3. Firestore キャッシュヒット判定（同一クエリ + 30日以内なら即返却）
 4. Miss なら Google Places `searchText` を呼ぶ（ページング対応、最大 60件/クエリ）
 5. 地域指定がある場合は `locationBias` / `locationRestriction` で絞る
@@ -312,7 +312,7 @@ Cloud Scheduler → Cloud Run → Places API → GCS(JSONL) → BigQuery Load
 **Request**
 ```json
 {
-  "keyword": "くもん",
+  "keyword": "カフェ",
   "area": {
     "type": "prefecture",
     "value": "東京都"
@@ -331,8 +331,8 @@ Cloud Scheduler → Cloud Run → Places API → GCS(JSONL) → BigQuery Load
 ```json
 {
   "query": {
-    "keyword": "くもん",
-    "normalized_keyword": "公文式教室",
+    "keyword": "カフェ",
+    "normalized_keyword": "カフェ",
     "area": { "type": "prefecture", "value": "東京都" },
     "retrieved_at": "2026-07-19T10:30:00+09:00"
   },
@@ -340,7 +340,7 @@ Cloud Scheduler → Cloud Run → Places API → GCS(JSONL) → BigQuery Load
   "results": [
     {
       "place_id": "ChIJ...",
-      "name": "公文式 渋谷宮下教室",
+      "name": "カフェ 渋谷スクランブル店",
       "address": "東京都渋谷区渋谷1-2-3",
       "prefecture": "東京都",
       "city": "渋谷区",
@@ -364,7 +364,7 @@ CSV / JSONL 非同期エクスポート。大量取得向け。GCS の署名付�
 **Request**
 ```json
 {
-  "keyword": "パチンコ",
+  "keyword": "書店",
   "area": { "type": "prefecture", "value": "神奈川県" },
   "format": "csv",
   "delivery": "signed_url"
@@ -385,7 +385,7 @@ CSV / JSONL 非同期エクスポート。大量取得向け。GCS の署名付�
 {
   "job_id": "...",
   "status": "succeeded",
-  "signed_url": "https://storage.googleapis.com/.../pachinko_kanagawa_20260719.csv?...",
+  "signed_url": "https://storage.googleapis.com/.../bookstore_kanagawa_20260719.csv?...",
   "expires_at": "2026-07-19T11:30:00+09:00",
   "row_count": 512
 }
@@ -397,9 +397,9 @@ CSV / JSONL 非同期エクスポート。大量取得向け。GCS の署名付�
 ```json
 {
   "categories": [
-    { "key": "kumon", "aliases": ["くもん", "公文", "公文式", "KUMON"], "google_types": ["school"] },
-    { "key": "pachinko", "aliases": ["パチンコ", "ぱちんこ", "スロット"], "google_types": ["casino", "amusement_center"] },
-    { "key": "convenience_store", "aliases": ["コンビニ", "セブン", "ローソン", "ファミマ"], "google_types": ["convenience_store"] }
+    { "key": "cafe", "aliases": ["カフェ", "喫茶店", "コーヒーショップ"], "google_types": ["cafe", "coffee_shop"] },
+    { "key": "bookstore", "aliases": ["書店", "本屋"], "google_types": ["book_store"] },
+    { "key": "convenience_store", "aliases": ["コンビニ", "コンビニエンスストア"], "google_types": ["convenience_store"] }
   ]
 }
 ```
@@ -468,7 +468,7 @@ OPTIONS (
 
 ```csv
 place_id,name,address,prefecture,city,lat,lng,category,phone,website,source,retrieved_at
-ChIJ...,公文式 渋谷宮下教室,東京都渋谷区渋谷1-2-3,東京都,渋谷区,35.6598,139.7024,school|primary_school,+81 3-1234-5678,https://...,google_places,2026-07-19T10:30:00+09:00
+ChIJ...,カフェ 渋谷スクランブル店,東京都渋谷区渋谷1-2-3,東京都,渋谷区,35.6598,139.7024,school|primary_school,+81 3-1234-5678,https://...,google_places,2026-07-19T10:30:00+09:00
 ```
 
 - カテゴリは `|` 区切り
@@ -481,7 +481,7 @@ ChIJ...,公文式 渋谷宮下教室,東京都渋谷区渋谷1-2-3,東京都,渋
 
 ### Phase 1: MVP（1〜2週間）
 - [ ] GCP プロジェクト作成、Places API 有効化、API キー発行 + Restriction 設定
-- [ ] 業態辞書 (`categories.yaml`) を 10業態程度で用意（くもん、パチンコ、コンビニ、ドラッグストア、家電量販店、スーパー、カフェチェーン、ファストフード、書店、学習塾）
+- [ ] 業態辞書 (`categories.yaml`) を 10業態程度で用意（カフェ、書店、コンビニ、ドラッグストア、家電量販店、スーパー、カフェチェーン、ファストフード、書店、学習塾）
 - [ ] FastAPI で `POST /v1/search` (JSON only) を実装
 - [ ] Cloud Run にデプロイ
 - [ ] シンプルな Streamlit UI（キーワード入力 → 結果ダウンロード）
@@ -501,7 +501,7 @@ ChIJ...,公文式 渋谷宮下教室,東京都渋谷区渋谷1-2-3,東京都,渋
 ### Phase 4: 分析連携
 - [ ] Looker Studio ダッシュボード（都道府県別 POI 密度）
 - [ ] BigQuery ML で商圏スコアリング
-- [ ] スギ薬局 ID-POS との突合（既存の `honbu-cadx.sugi_cadx` 資産と連携）
+- [ ] 自社データ（購買ログ等）との突合分析
 
 ---
 
@@ -535,12 +535,12 @@ ChIJ...,公文式 渋谷宮下教室,東京都渋谷区渋谷1-2-3,東京都,渋
 ### 9.2 データ品質
 - **重複**: `place_id` は Google 側で一意なので基本大丈夫。マルチソース時のみ座標 + 名寄せで dedup。
 - **住所ゆらぎ**: 郵便番号を軸に正規化。`都` `都道府県` `丁目` 表記の統一。
-- **業態誤検出**: 「パチンコ」で `casino` タイプが `amusement_center` に混じることがあるため、辞書側でホワイトリスト運用。
+- **業態誤検出**: 検索語によっては意図しない `types` の施設が混じるため、辞書の `google_types` でホワイトリスト運用。
 
 ### 9.3 拡張候補
 - 業態ごとの **時系列変化**（新規出店、閉店）を BigQuery で追える設計にする（`retrieved_at` パーティション + append-only）
-- Slack コマンド化（`/poi くもん 渋谷区` で即結果）
-- 既存の `nippo-auto` / `ca-slide-create` スキルから呼び出せる Skill 化
+- Slack コマンド化（`/poi カフェ 渋谷区` で即結果）
+- 他ツールから呼び出せる CLI / Skill 化
 
 ---
 
@@ -561,7 +561,7 @@ ChIJ...,公文式 渋谷宮下教室,東京都渋谷区渋谷1-2-3,東京都,渋
 - [ ] 認証方式（IAP か API Key か、両方か）
 - [ ] SLO（可用性・レイテンシ）
 - [ ] 業態辞書の初期 50業態を誰が定義するか
-- [ ] スギ薬局・カインズなど既存案件との突合ロジックを本サービスに含めるか、下流の分析側に持たせるか
+- [ ] 自社データとの突合ロジックを本サービスに含めるか、下流の分析側に持たせるか
 - [ ] 外部提供の可能性（社外パートナーに API を開くか）
 
 ---
@@ -582,9 +582,9 @@ PLACES_API_KEY = os.environ["PLACES_API_KEY"]
 PLACES_URL = "https://places.googleapis.com/v1/places:searchText"
 
 CATEGORY_DICT = {
-    "くもん":   {"query": "公文式 教室",   "types": ["school"]},
-    "パチンコ": {"query": "パチンコ",       "types": ["amusement_center"]},
-    "コンビニ": {"query": "コンビニ",       "types": ["convenience_store"]},
+    "カフェ":   {"query": "カフェ",   "types": ["cafe", "coffee_shop"]},
+    "書店":     {"query": "書店",     "types": ["book_store"]},
+    "コンビニ": {"query": "コンビニ", "types": ["convenience_store"]},
 }
 
 class SearchRequest(BaseModel):
@@ -636,30 +636,34 @@ async def search(req: SearchRequest):
 
 ## Appendix B. 業態辞書 (`categories.yaml`) 初期案
 
+実際に同梱している辞書は [`data/categories.yaml`](data/categories.yaml)（12業態）。
+一般的な業態名のみを収録し、特定の企業名・ブランド名は含めない方針
+（ブランド名で引きたい場合はフリーテキストのままパススルー検索できる）。
+
 ```yaml
 categories:
-  - key: kumon
-    aliases: [くもん, 公文, 公文式, KUMON]
-    google_query: "公文式 教室"
-    google_types: [school]
-
-  - key: pachinko
-    aliases: [パチンコ, ぱちんこ, パチスロ, スロット]
-    google_query: "パチンコ"
-    google_types: [amusement_center]
-
   - key: convenience_store
-    aliases: [コンビニ, セブン, セブンイレブン, ローソン, ファミマ, ファミリーマート]
+    aliases: [コンビニ, コンビニエンスストア]
     google_query: "コンビニ"
     google_types: [convenience_store]
 
+  - key: cafe
+    aliases: [カフェ, 喫茶店, コーヒーショップ]
+    google_query: "カフェ"
+    google_types: [cafe, coffee_shop]
+
   - key: drugstore
-    aliases: [ドラッグストア, スギ薬局, マツキヨ, ウエルシア, ツルハ]
+    aliases: [ドラッグストア, 薬局, 薬店]
     google_query: "ドラッグストア"
     google_types: [drugstore, pharmacy]
 
+  - key: bookstore
+    aliases: [書店, 本屋]
+    google_query: "書店"
+    google_types: [book_store]
+
   - key: home_center
-    aliases: [ホームセンター, カインズ, コーナン, ビバホーム, DCM]
+    aliases: [ホームセンター, ホムセン, DIY店]
     google_query: "ホームセンター"
     google_types: [home_goods_store, hardware_store]
 ```

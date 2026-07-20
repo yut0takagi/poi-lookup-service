@@ -11,7 +11,7 @@ def client(tmp_path, monkeypatch):
 
 
 def test_export_creates_job_and_completes(client):
-    r = client.post("/v1/export", json={"keyword": "くもん", "format": "csv"})
+    r = client.post("/v1/export", json={"keyword": "カフェ", "format": "csv"})
     assert r.status_code == 202
     body = r.json()
     assert body["status"] == "queued"
@@ -28,7 +28,7 @@ def test_export_creates_job_and_completes(client):
 
 
 def test_export_download_returns_csv(client):
-    r = client.post("/v1/export", json={"keyword": "くもん", "format": "csv"})
+    r = client.post("/v1/export", json={"keyword": "カフェ", "format": "csv"})
     job_id = r.json()["job_id"]
     d = client.get(f"/v1/jobs/{job_id}/download")
     assert d.status_code == 200

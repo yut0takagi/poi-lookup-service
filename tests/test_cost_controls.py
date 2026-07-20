@@ -27,7 +27,7 @@ def _places_response():
             "places": [
                 {
                     "id": "p1",
-                    "displayName": {"text": "公文式 A"},
+                    "displayName": {"text": "カフェ A"},
                     "formattedAddress": "東京都渋谷区1-1",
                     "location": {"latitude": 35.66, "longitude": 139.70},
                     "types": ["school"],
@@ -50,7 +50,7 @@ async def test_default_field_mask_is_pro_tier_only():
     captured = {}
     client = _client_capturing(captured)
     provider = GooglePlacesProvider(api_key="k", client=client)
-    await provider.search(norm("くもん"), area=None, max_results=20)
+    await provider.search(norm("カフェ"), area=None, max_results=20)
     await client.aclose()
     mask = captured["field_mask"]
     assert "places.location" in mask
@@ -64,7 +64,7 @@ async def test_contact_fields_opt_in_adds_enterprise_fields():
     captured = {}
     client = _client_capturing(captured)
     provider = GooglePlacesProvider(api_key="k", client=client, contact_fields=True)
-    await provider.search(norm("くもん"), area=None, max_results=20)
+    await provider.search(norm("カフェ"), area=None, max_results=20)
     await client.aclose()
     assert "websiteUri" in captured["field_mask"]
     assert "nationalPhoneNumber" in captured["field_mask"]
@@ -78,11 +78,11 @@ async def test_monthly_budget_stops_calls_and_raises_when_exhausted():
         api_key="k", client=client, monthly_limit=1, clock=lambda: fixed
     )
     # First search consumes the single allowed call.
-    r1 = await provider.search(norm("くもん"), area=None, max_results=20)
+    r1 = await provider.search(norm("カフェ"), area=None, max_results=20)
     assert len(r1) == 1
     # Second search is over budget -> raises so the service can fall back.
     with pytest.raises(ProviderError):
-        await provider.search(norm("パチンコ"), area=None, max_results=20)
+        await provider.search(norm("書店"), area=None, max_results=20)
     await client.aclose()
     assert captured["calls"] == 1  # no extra billable call made
 
@@ -117,7 +117,7 @@ async def test_service_falls_back_when_a_provider_errors():
         cache=InMemoryCache(),
         category_dict=DICT,
     )
-    resp = await svc.search(SearchRequest(keyword="くもん"))
+    resp = await svc.search(SearchRequest(keyword="カフェ"))
     assert resp.count == 1
     assert resp.results[0].source == "osm"
 
@@ -129,5 +129,5 @@ async def test_service_raises_only_if_all_providers_error():
         category_dict=DICT,
     )
     # All providers failed -> empty result set (no crash).
-    resp = await svc.search(SearchRequest(keyword="くもん"))
+    resp = await svc.search(SearchRequest(keyword="カフェ"))
     assert resp.count == 0

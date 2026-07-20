@@ -16,7 +16,7 @@ def make_manager(export_dir):
 
 def test_create_returns_queued_job(tmp_path):
     mgr = make_manager(tmp_path)
-    job = mgr.create(ExportRequest(keyword="くもん", format="csv"))
+    job = mgr.create(ExportRequest(keyword="カフェ", format="csv"))
     assert job.status == "queued"
     assert job.job_id
     assert mgr.get(job.job_id) is job
@@ -24,7 +24,7 @@ def test_create_returns_queued_job(tmp_path):
 
 async def test_run_csv_produces_bom_and_rows(tmp_path):
     mgr = make_manager(tmp_path)
-    job = mgr.create(ExportRequest(keyword="くもん", format="csv"))
+    job = mgr.create(ExportRequest(keyword="カフェ", format="csv"))
     await mgr.run(job.job_id)
     done = mgr.get(job.job_id)
     assert done.status == "succeeded"
@@ -37,7 +37,7 @@ async def test_run_csv_produces_bom_and_rows(tmp_path):
 
 async def test_run_jsonl_format(tmp_path):
     mgr = make_manager(tmp_path)
-    job = mgr.create(ExportRequest(keyword="くもん", format="jsonl"))
+    job = mgr.create(ExportRequest(keyword="カフェ", format="jsonl"))
     await mgr.run(job.job_id)
     done = mgr.get(job.job_id)
     assert done.status == "succeeded"
@@ -48,7 +48,7 @@ async def test_run_jsonl_format(tmp_path):
 async def test_run_area_filter_applies(tmp_path):
     mgr = make_manager(tmp_path)
     job = mgr.create(
-        ExportRequest(keyword="くもん", area={"type": "prefecture", "value": "大阪府"}, format="csv")
+        ExportRequest(keyword="カフェ", area={"type": "prefecture", "value": "大阪府"}, format="csv")
     )
     await mgr.run(job.job_id)
     done = mgr.get(job.job_id)
@@ -63,7 +63,7 @@ async def test_get_unknown_returns_none(tmp_path):
 
 def test_status_response_shape(tmp_path):
     mgr = make_manager(tmp_path)
-    job = mgr.create(ExportRequest(keyword="くもん"))
+    job = mgr.create(ExportRequest(keyword="カフェ"))
     resp = job.to_status_response()
     assert resp.job_id == job.job_id
     assert resp.status == "queued"

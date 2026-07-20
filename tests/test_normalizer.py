@@ -38,7 +38,7 @@ def test_parse_address_unknown_returns_none():
 def test_normalize_google_place_maps_all_fields():
     raw = {
         "id": "ChIJabc",
-        "displayName": {"text": "公文式 渋谷宮下教室", "languageCode": "ja"},
+        "displayName": {"text": "カフェ 渋谷スクランブル店", "languageCode": "ja"},
         "formattedAddress": "日本、〒150-0002 東京都渋谷区渋谷1-2-3",
         "location": {"latitude": 35.6598, "longitude": 139.7024},
         "types": ["school", "primary_school"],
@@ -48,7 +48,7 @@ def test_normalize_google_place_maps_all_fields():
     poi = normalize_google_place(raw, retrieved_at=NOW)
     assert poi is not None
     assert poi.place_id == "ChIJabc"
-    assert poi.name == "公文式 渋谷宮下教室"
+    assert poi.name == "カフェ 渋谷スクランブル店"
     assert poi.prefecture == "東京都"
     assert poi.city == "渋谷区"
     assert poi.postal_code == "150-0002"

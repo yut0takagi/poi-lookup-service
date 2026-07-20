@@ -19,7 +19,7 @@ class FakeClock:
 
 
 def test_cache_key_is_deterministic_and_area_sensitive():
-    n = DICT.normalize("くもん")
+    n = DICT.normalize("カフェ")
     k1 = make_cache_key("google_places", n, None, 60)
     k2 = make_cache_key("google_places", n, None, 60)
     k3 = make_cache_key("google_places", n, PrefectureArea(type="prefecture", value="東京都"), 60)

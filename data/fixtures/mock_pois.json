@@ -1,68 +1,8 @@
 [
   {
-    "category_key": "kumon",
-    "place_id": "mock_kumon_001",
-    "name": "公文式 渋谷宮下教室",
-    "address": "東京都渋谷区渋谷1-2-3",
-    "lat": 35.6598, "lng": 139.7024,
-    "types": ["school", "primary_school"],
-    "phone": "03-1234-5678",
-    "website": "https://example.com/kumon-shibuya"
-  },
-  {
-    "category_key": "kumon",
-    "place_id": "mock_kumon_002",
-    "name": "公文式 新宿西口教室",
-    "address": "東京都新宿区西新宿1-1-5",
-    "lat": 35.6896, "lng": 139.6995,
-    "types": ["school"],
-    "phone": "03-2222-3333",
-    "website": null
-  },
-  {
-    "category_key": "kumon",
-    "place_id": "mock_kumon_003",
-    "name": "公文式 横浜駅前教室",
-    "address": "神奈川県横浜市西区南幸1-1-1",
-    "lat": 35.4657, "lng": 139.6220,
-    "types": ["school"],
-    "phone": "045-111-2222",
-    "website": null
-  },
-  {
-    "category_key": "kumon",
-    "place_id": "mock_kumon_004",
-    "name": "公文式 梅田教室",
-    "address": "大阪府大阪市北区梅田2-2-2",
-    "lat": 34.7025, "lng": 135.4959,
-    "types": ["school"],
-    "phone": "06-3333-4444",
-    "website": null
-  },
-  {
-    "category_key": "pachinko",
-    "place_id": "mock_pachinko_001",
-    "name": "マルハン 渋谷店",
-    "address": "東京都渋谷区道玄坂2-6-17",
-    "lat": 35.6580, "lng": 139.6970,
-    "types": ["amusement_center"],
-    "phone": "03-5555-6666",
-    "website": null
-  },
-  {
-    "category_key": "pachinko",
-    "place_id": "mock_pachinko_002",
-    "name": "パチンコ ガイア 横浜西口店",
-    "address": "神奈川県横浜市西区南幸2-1-1",
-    "lat": 35.4665, "lng": 139.6210,
-    "types": ["amusement_center"],
-    "phone": "045-777-8888",
-    "website": null
-  },
-  {
     "category_key": "convenience_store",
     "place_id": "mock_conv_001",
-    "name": "セブン-イレブン 渋谷区役所前店",
+    "name": "コンビニ 渋谷宇田川店",
     "address": "東京都渋谷区宇田川町1-1",
     "lat": 35.6615, "lng": 139.6980,
     "types": ["convenience_store"],
@@ -72,7 +12,7 @@
   {
     "category_key": "convenience_store",
     "place_id": "mock_conv_002",
-    "name": "ローソン 新宿三丁目店",
+    "name": "コンビニ 新宿三丁目店",
     "address": "東京都新宿区新宿3-1-1",
     "lat": 35.6912, "lng": 139.7050,
     "types": ["convenience_store"],
@@ -82,7 +22,17 @@
   {
     "category_key": "convenience_store",
     "place_id": "mock_conv_003",
-    "name": "セイコーマート 札幌大通店",
+    "name": "コンビニ 横浜みなとみらい店",
+    "address": "神奈川県横浜市西区みなとみらい2-3-1",
+    "lat": 35.4590, "lng": 139.6320,
+    "types": ["convenience_store"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "convenience_store",
+    "place_id": "mock_conv_004",
+    "name": "コンビニ 札幌大通店",
     "address": "北海道札幌市中央区大通西3-1",
     "lat": 43.0605, "lng": 141.3540,
     "types": ["convenience_store"],
@@ -90,39 +40,19 @@
     "website": null
   },
   {
-    "category_key": "drugstore",
-    "place_id": "mock_drug_001",
-    "name": "マツモトキヨシ 渋谷センター街店",
-    "address": "東京都渋谷区宇田川町25-6",
-    "lat": 35.6605, "lng": 139.6985,
-    "types": ["drugstore", "pharmacy"],
-    "phone": "03-9999-0000",
-    "website": null
-  },
-  {
-    "category_key": "drugstore",
-    "place_id": "mock_drug_002",
-    "name": "スギ薬局 名古屋栄店",
-    "address": "愛知県名古屋市中区栄3-1-1",
-    "lat": 35.1680, "lng": 136.9080,
-    "types": ["drugstore", "pharmacy"],
-    "phone": "052-123-4567",
-    "website": null
-  },
-  {
     "category_key": "cafe",
     "place_id": "mock_cafe_001",
-    "name": "スターバックスコーヒー 渋谷スクランブル交差点店",
+    "name": "カフェ 渋谷スクランブル店",
     "address": "東京都渋谷区宇田川町24-1",
     "lat": 35.6595, "lng": 139.6990,
     "types": ["cafe", "coffee_shop"],
-    "phone": null,
-    "website": "https://example.com/starbucks-shibuya"
+    "phone": "03-1111-2222",
+    "website": "https://example.com/cafe-shibuya"
   },
   {
     "category_key": "cafe",
     "place_id": "mock_cafe_002",
-    "name": "コメダ珈琲店 新宿御苑前店",
+    "name": "カフェ 新宿御苑前店",
     "address": "東京都新宿区新宿1-2-3",
     "lat": 35.6880, "lng": 139.7100,
     "types": ["cafe", "coffee_shop"],
@@ -130,9 +60,59 @@
     "website": null
   },
   {
+    "category_key": "cafe",
+    "place_id": "mock_cafe_003",
+    "name": "カフェ 横浜駅西口店",
+    "address": "神奈川県横浜市西区南幸1-2-3",
+    "lat": 35.4660, "lng": 139.6215,
+    "types": ["cafe", "coffee_shop"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "cafe",
+    "place_id": "mock_cafe_004",
+    "name": "カフェ 梅田茶屋町店",
+    "address": "大阪府大阪市北区茶屋町1-1",
+    "lat": 34.7050, "lng": 135.4990,
+    "types": ["cafe", "coffee_shop"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "drugstore",
+    "place_id": "mock_drug_001",
+    "name": "ドラッグストア 渋谷センター街店",
+    "address": "東京都渋谷区宇田川町25-6",
+    "lat": 35.6605, "lng": 139.6985,
+    "types": ["drugstore", "pharmacy"],
+    "phone": "03-3333-4444",
+    "website": null
+  },
+  {
+    "category_key": "drugstore",
+    "place_id": "mock_drug_002",
+    "name": "ドラッグストア 名古屋栄店",
+    "address": "愛知県名古屋市中区栄3-1-1",
+    "lat": 35.1680, "lng": 136.9080,
+    "types": ["drugstore", "pharmacy"],
+    "phone": "052-123-4567",
+    "website": null
+  },
+  {
+    "category_key": "drugstore",
+    "place_id": "mock_drug_003",
+    "name": "ドラッグストア 梅田店",
+    "address": "大阪府大阪市北区梅田1-3-1",
+    "lat": 34.7010, "lng": 135.4970,
+    "types": ["drugstore", "pharmacy"],
+    "phone": null,
+    "website": null
+  },
+  {
     "category_key": "supermarket",
     "place_id": "mock_super_001",
-    "name": "ライフ 渋谷東店",
+    "name": "スーパーマーケット 渋谷東店",
     "address": "東京都渋谷区東2-1-1",
     "lat": 35.6520, "lng": 139.7080,
     "types": ["supermarket", "grocery_store"],
@@ -140,13 +120,83 @@
     "website": null
   },
   {
+    "category_key": "supermarket",
+    "place_id": "mock_super_002",
+    "name": "スーパーマーケット 札幌桑園店",
+    "address": "北海道札幌市中央区北8条西14-28",
+    "lat": 43.0720, "lng": 141.3300,
+    "types": ["supermarket", "grocery_store"],
+    "phone": null,
+    "website": null
+  },
+  {
     "category_key": "electronics_store",
     "place_id": "mock_elec_001",
-    "name": "ビックカメラ 新宿西口店",
+    "name": "家電量販店 新宿西口店",
     "address": "東京都新宿区西新宿1-5-1",
     "lat": 35.6905, "lng": 139.6975,
     "types": ["electronics_store"],
     "phone": "03-4444-5555",
+    "website": null
+  },
+  {
+    "category_key": "bookstore",
+    "place_id": "mock_book_001",
+    "name": "書店 新宿東口店",
+    "address": "東京都新宿区新宿3-17-7",
+    "lat": 35.6905, "lng": 139.7020,
+    "types": ["book_store"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "cram_school",
+    "place_id": "mock_school_001",
+    "name": "学習塾 渋谷道玄坂教室",
+    "address": "東京都渋谷区道玄坂1-10-8",
+    "lat": 35.6585, "lng": 139.6990,
+    "types": ["school"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "cram_school",
+    "place_id": "mock_school_002",
+    "name": "学習塾 横浜駅前教室",
+    "address": "神奈川県横浜市西区南幸1-1-1",
+    "lat": 35.4657, "lng": 139.6220,
+    "types": ["school"],
+    "phone": "045-111-2222",
+    "website": null
+  },
+  {
+    "category_key": "cram_school",
+    "place_id": "mock_school_003",
+    "name": "学習塾 名古屋今池教室",
+    "address": "愛知県名古屋市千種区今池1-1-1",
+    "lat": 35.1720, "lng": 136.9310,
+    "types": ["school"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "gym",
+    "place_id": "mock_gym_001",
+    "name": "フィットネスジム 渋谷道玄坂店",
+    "address": "東京都渋谷区道玄坂2-1-1",
+    "lat": 35.6575, "lng": 139.6985,
+    "types": ["gym", "fitness_center"],
+    "phone": null,
+    "website": null
+  },
+  {
+    "category_key": "home_center",
+    "place_id": "mock_home_001",
+    "name": "ホームセンター 横浜都筑店",
+    "address": "神奈川県横浜市都筑区中川中央1-1-1",
+    "lat": 35.5470, "lng": 139.5760,
+    "types": ["home_goods_store", "hardware_store"],
+    "phone": null,
     "website": null
   }
 ]

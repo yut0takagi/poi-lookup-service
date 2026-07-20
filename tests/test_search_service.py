@@ -40,8 +40,8 @@ def make_service(providers, cache=None):
 
 async def test_search_sets_normalized_keyword():
     svc = make_service([FakeProvider("fake", [_poi("a")])])
-    resp = await svc.search(SearchRequest(keyword="くもん"))
-    assert resp.query.normalized_keyword == "公文式 教室"
+    resp = await svc.search(SearchRequest(keyword="カフェ"))
+    assert resp.query.normalized_keyword == "カフェ"
     assert resp.count == 1
 
 
@@ -52,7 +52,7 @@ async def test_search_filters_by_area():
     )
     svc = make_service([provider])
     resp = await svc.search(
-        SearchRequest(keyword="くもん", area=PrefectureArea(type="prefecture", value="東京都"))
+        SearchRequest(keyword="カフェ", area=PrefectureArea(type="prefecture", value="東京都"))
     )
     assert [p.place_id for p in resp.results] == ["tokyo"]
 
@@ -60,14 +60,14 @@ async def test_search_filters_by_area():
 async def test_search_truncates_to_max_results():
     provider = FakeProvider("fake", [_poi(str(i)) for i in range(10)])
     svc = make_service([provider])
-    resp = await svc.search(SearchRequest(keyword="くもん", max_results=3))
+    resp = await svc.search(SearchRequest(keyword="カフェ", max_results=3))
     assert resp.count == 3
 
 
 async def test_second_identical_search_hits_cache():
     provider = FakeProvider("fake", [_poi("a")])
     svc = make_service([provider])
-    req = SearchRequest(keyword="くもん")
+    req = SearchRequest(keyword="カフェ")
     await svc.search(req)
     await svc.search(req)
     assert provider.calls == 1  # second call served from cache
@@ -76,9 +76,9 @@ async def test_second_identical_search_hits_cache():
 async def test_different_area_does_not_share_cache():
     provider = FakeProvider("fake", [_poi("a")])
     svc = make_service([provider])
-    await svc.search(SearchRequest(keyword="くもん"))
+    await svc.search(SearchRequest(keyword="カフェ"))
     await svc.search(
-        SearchRequest(keyword="くもん", area=PrefectureArea(type="prefecture", value="東京都"))
+        SearchRequest(keyword="カフェ", area=PrefectureArea(type="prefecture", value="東京都"))
     )
     assert provider.calls == 2
 
@@ -87,6 +87,6 @@ async def test_multiple_providers_are_deduped_by_place_id():
     primary = FakeProvider("primary", [_poi("shared"), _poi("only_primary")])
     fallback = FakeProvider("fallback", [_poi("shared"), _poi("only_fallback")])
     svc = make_service([primary, fallback])
-    resp = await svc.search(SearchRequest(keyword="くもん", max_results=100))
+    resp = await svc.search(SearchRequest(keyword="カフェ", max_results=100))
     ids = sorted(p.place_id for p in resp.results)
     assert ids == ["only_fallback", "only_primary", "shared"]

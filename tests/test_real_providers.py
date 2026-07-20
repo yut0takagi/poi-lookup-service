@@ -34,7 +34,7 @@ async def test_google_parses_places_and_sends_auth():
                 "places": [
                     {
                         "id": "ChIJx",
-                        "displayName": {"text": "公文式 渋谷教室"},
+                        "displayName": {"text": "カフェ 渋谷教室"},
                         "formattedAddress": "日本、〒150-0002 東京都渋谷区渋谷1-2-3",
                         "location": {"latitude": 35.6598, "longitude": 139.7024},
                         "types": ["school"],
@@ -46,7 +46,7 @@ async def test_google_parses_places_and_sends_auth():
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     provider = GooglePlacesProvider(api_key="secret", client=client)
     results = await provider.search(
-        norm("くもん"), area=PrefectureArea(type="prefecture", value="東京都"), max_results=20
+        norm("カフェ"), area=PrefectureArea(type="prefecture", value="東京都"), max_results=20
     )
     await client.aclose()
 
@@ -65,7 +65,7 @@ async def test_google_raises_on_http_error():
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     provider = GooglePlacesProvider(api_key="secret", client=client)
     with pytest.raises(ProviderError):
-        await provider.search(norm("くもん"), area=None, max_results=20)
+        await provider.search(norm("カフェ"), area=None, max_results=20)
     await client.aclose()
 
 
@@ -105,7 +105,7 @@ async def test_google_follows_pagination():
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     provider = GooglePlacesProvider(api_key="k", client=client)
-    results = await provider.search(norm("くもん"), area=None, max_results=100)
+    results = await provider.search(norm("カフェ"), area=None, max_results=100)
     await client.aclose()
     assert calls["n"] == 2
     assert {r.place_id for r in results} == {"p1", "p2"}
@@ -126,7 +126,7 @@ async def test_osm_parses_elements():
                         "lat": 35.6598,
                         "lon": 139.7024,
                         "tags": {
-                            "name": "公文式 渋谷",
+                            "name": "カフェ 渋谷",
                             "amenity": "school",
                             "addr:province": "東京都",
                             "addr:city": "渋谷区",
@@ -138,7 +138,7 @@ async def test_osm_parses_elements():
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     provider = OverpassProvider(client=client)
-    results = await provider.search(norm("くもん"), area=None, max_results=60)
+    results = await provider.search(norm("カフェ"), area=None, max_results=60)
     await client.aclose()
     assert len(results) == 1
     assert results[0].source == "osm"
@@ -151,5 +151,5 @@ async def test_osm_raises_on_http_error():
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     provider = OverpassProvider(client=client)
     with pytest.raises(ProviderError):
-        await provider.search(norm("くもん"), area=None, max_results=60)
+        await provider.search(norm("カフェ"), area=None, max_results=60)
     await client.aclose()

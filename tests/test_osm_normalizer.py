@@ -12,7 +12,7 @@ def test_normalize_node_with_name_and_amenity():
         "lat": 35.6598,
         "lon": 139.7024,
         "tags": {
-            "name": "公文式 渋谷宮下教室",
+            "name": "カフェ 渋谷スクランブル店",
             "amenity": "school",
             "addr:postcode": "150-0002",
             "addr:province": "東京都",
@@ -22,7 +22,7 @@ def test_normalize_node_with_name_and_amenity():
     poi = normalize_osm_element(el, retrieved_at=NOW)
     assert poi is not None
     assert poi.place_id == "osm:node/123"
-    assert poi.name == "公文式 渋谷宮下教室"
+    assert poi.name == "カフェ 渋谷スクランブル店"
     assert "school" in poi.category
     assert poi.postal_code == "150-0002"
     assert poi.source == "osm"
@@ -33,7 +33,7 @@ def test_normalize_way_uses_center_coords():
         "type": "way",
         "id": 456,
         "center": {"lat": 35.4657, "lon": 139.6220},
-        "tags": {"name": "マルハン 横浜西口店", "shop": "amusement"},
+        "tags": {"name": "書店 横浜西口店", "shop": "amusement"},
     }
     poi = normalize_osm_element(el, retrieved_at=NOW)
     assert poi is not None

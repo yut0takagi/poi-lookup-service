@@ -3,63 +3,67 @@
 # aliases:       ユーザー入力に現れうる表記ゆれ（完全一致・部分一致の照合対象）
 # google_query:  Google Places searchText に送るクエリ文字列
 # google_types:  Places の types ホワイトリスト（誤検出フィルタに使用）
+#
+# 方針: 一般的な業態名のみを収録し、特定の企業名・ブランド名は含めない。
+# ブランド名で検索したい場合はフリーテキストとしてそのまま渡せば
+# パススルー（辞書に無いキーワードはクエリに素通し）で検索できる。
 categories:
-  - key: kumon
-    aliases: [くもん, 公文, 公文式, KUMON, 公文式教室]
-    google_query: "公文式 教室"
-    google_types: [school, primary_school]
-
-  - key: pachinko
-    aliases: [パチンコ, ぱちんこ, パチスロ, スロット, パチンコ店]
-    google_query: "パチンコ"
-    google_types: [amusement_center, casino]
-
   - key: convenience_store
-    aliases: [コンビニ, コンビニエンスストア, セブン, セブンイレブン, ローソン, ファミマ, ファミリーマート, ミニストップ]
+    aliases: [コンビニ, コンビニエンスストア]
     google_query: "コンビニ"
     google_types: [convenience_store]
 
   - key: drugstore
-    aliases: [ドラッグストア, ドラッグ, スギ薬局, マツキヨ, マツモトキヨシ, ウエルシア, ツルハ, ココカラファイン]
+    aliases: [ドラッグストア, 薬局, 薬店]
     google_query: "ドラッグストア"
     google_types: [drugstore, pharmacy]
 
-  - key: electronics_store
-    aliases: [家電量販店, 家電, ヨドバシ, ビックカメラ, ヤマダ電機, エディオン, ケーズデンキ]
-    google_query: "家電量販店"
-    google_types: [electronics_store]
-
   - key: supermarket
-    aliases: [スーパー, スーパーマーケット, イオン, ライフ, 西友, マルエツ, 業務スーパー]
+    aliases: [スーパー, スーパーマーケット, 食品スーパー]
     google_query: "スーパーマーケット"
     google_types: [supermarket, grocery_store]
 
   - key: cafe
-    aliases: [カフェ, スタバ, スターバックス, ドトール, タリーズ, コメダ, コメダ珈琲]
+    aliases: [カフェ, 喫茶店, コーヒーショップ]
     google_query: "カフェ"
     google_types: [cafe, coffee_shop]
 
   - key: fast_food
-    aliases: [ファストフード, ファーストフード, マック, マクドナルド, モス, モスバーガー, ケンタ, KFC, 吉野家, すき家, 松屋]
+    aliases: [ファストフード, ファーストフード, ハンバーガー店]
     google_query: "ファストフード"
     google_types: [fast_food_restaurant, hamburger_restaurant]
 
+  - key: restaurant
+    aliases: [レストラン, 飲食店, ファミリーレストラン, ファミレス]
+    google_query: "レストラン"
+    google_types: [restaurant]
+
+  - key: bakery
+    aliases: [ベーカリー, パン屋, 製パン]
+    google_query: "ベーカリー"
+    google_types: [bakery]
+
   - key: bookstore
-    aliases: [書店, 本屋, 本屋さん, TSUTAYA, 蔦屋書店, 紀伊國屋書店, ジュンク堂]
+    aliases: [書店, 本屋]
     google_query: "書店"
     google_types: [book_store]
 
   - key: cram_school
-    aliases: [学習塾, 塾, 予備校, 個別指導, 明光義塾, 東進, 河合塾, 早稲田アカデミー]
+    aliases: [学習塾, 塾, 予備校, 個別指導塾]
     google_query: "学習塾"
     google_types: [school]
 
   - key: home_center
-    aliases: [ホームセンター, カインズ, コーナン, ビバホーム, DCM, コメリ, ジョイフル本田]
+    aliases: [ホームセンター, ホムセン, DIY店]
     google_query: "ホームセンター"
     google_types: [home_goods_store, hardware_store]
 
+  - key: electronics_store
+    aliases: [家電量販店, 家電, 電器店]
+    google_query: "家電量販店"
+    google_types: [electronics_store]
+
   - key: gym
-    aliases: [ジム, フィットネス, スポーツジム, エニタイム, ゴールドジム, chocoZAP, チョコザップ]
+    aliases: [ジム, フィットネス, スポーツジム, フィットネスクラブ]
     google_query: "フィットネスジム"
     google_types: [gym, fitness_center]

@@ -4,7 +4,7 @@
 # is derived after load from lat/lng.
 #
 # Usage:
-#   ./deploy/load_bigquery.sh gs://your-bucket/pachinko_kanagawa_20260719.jsonl "パチンコ"
+#   ./deploy/load_bigquery.sh gs://your-bucket/bookstore_kanagawa_20260719.jsonl "書店"
 set -euo pipefail
 
 SRC="${1:?usage: load_bigquery.sh <gs://.../file.jsonl | local.jsonl> [query_keyword]}"

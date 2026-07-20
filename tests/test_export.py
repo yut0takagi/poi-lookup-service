@@ -29,8 +29,8 @@ def test_csv_joins_categories_with_pipe(poi_factory):
 
 
 def test_csv_preserves_japanese(poi_factory):
-    text = to_csv([poi_factory(name="公文式 渋谷宮下教室")]).decode("utf-8-sig")
-    assert "公文式 渋谷宮下教室" in text
+    text = to_csv([poi_factory(name="カフェ 渋谷スクランブル店")]).decode("utf-8-sig")
+    assert "カフェ 渋谷スクランブル店" in text
 
 
 def test_csv_empty_has_header_only(poi_factory):
@@ -53,7 +53,7 @@ def test_jsonl_has_no_bom(poi_factory):
 
 
 def test_export_filename_includes_date_and_area():
-    name = export_filename("kumon", PrefectureArea(type="prefecture", value="東京都"), "csv", NOW)
+    name = export_filename("cafe", PrefectureArea(type="prefecture", value="東京都"), "csv", NOW)
     assert name.endswith(".csv")
     assert "20260719" in name
-    assert "kumon" in name
+    assert "cafe" in name

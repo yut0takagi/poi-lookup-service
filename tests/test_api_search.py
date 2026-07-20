@@ -15,19 +15,19 @@ def test_healthz(client):
     assert r.json()["status"] == "ok"
 
 
-def test_search_kumon_returns_results(client):
-    r = client.post("/v1/search", json={"keyword": "くもん"})
+def test_search_cafe_returns_results(client):
+    r = client.post("/v1/search", json={"keyword": "カフェ"})
     assert r.status_code == 200
     body = r.json()
-    assert body["query"]["normalized_keyword"] == "公文式 教室"
+    assert body["query"]["normalized_keyword"] == "カフェ"
     assert body["count"] >= 3
-    assert all("公文" in p["name"] for p in body["results"])
+    assert all("カフェ" in p["name"] for p in body["results"])
 
 
 def test_search_with_prefecture_area_filters(client):
     r = client.post(
         "/v1/search",
-        json={"keyword": "くもん", "area": {"type": "prefecture", "value": "神奈川県"}},
+        json={"keyword": "カフェ", "area": {"type": "prefecture", "value": "神奈川県"}},
     )
     assert r.status_code == 200
     body = r.json()
@@ -36,7 +36,7 @@ def test_search_with_prefecture_area_filters(client):
 
 
 def test_search_csv_format_returns_csv(client):
-    r = client.post("/v1/search", json={"keyword": "くもん", "format": "csv"})
+    r = client.post("/v1/search", json={"keyword": "カフェ", "format": "csv"})
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("text/csv")
     assert r.content.startswith(b"\xef\xbb\xbf")  # BOM
@@ -51,8 +51,8 @@ def test_categories_endpoint(client):
     r = client.get("/v1/categories")
     assert r.status_code == 200
     keys = {c["key"] for c in r.json()["categories"]}
-    assert "kumon" in keys
-    assert "pachinko" in keys
+    assert "cafe" in keys
+    assert "convenience_store" in keys
 
 
 def test_search_unknown_keyword_returns_empty(client):
