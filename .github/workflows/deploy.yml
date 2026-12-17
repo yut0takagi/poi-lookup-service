@@ -1,0 +1,80 @@
+# main に入ったら、ci.yml と同じ検査を通してからデプロイする。
+# イメージを build して Artifact Registry に push し、infra/ の Terraform で Cloud Run を差し替える。
+# GCP へは鍵なしで入る（Workload Identity 連携）。platform の設定で、使えるのはこのリポジトリの main からだけ
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    # 文書だけの変更ではデプロイしない
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# デプロイを 2 本同時に走らせない（あとから来たものは待つ）
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: takachanman-jp
+  WORKLOAD_IDENTITY_PROVIDER: projects/410204766494/locations/global/workloadIdentityPools/platform-github/providers/github
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    # platform に登録してアカウントができるまでは動かさない。できたらリポジトリ変数 DEPLOY_READY を true にする
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_READY == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # GitHub の OIDC トークンを出す（Workload Identity 連携）
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: deploy.env を読む
+        run: |
+          set -a; . ./deploy.env; set +a
+          if ! printf '%s' "$SERVICE" | grep -Eq '^[a-z][a-z0-9-]{0,21}[a-z0-9]$'; then
+            echo "::error file=deploy.env::SERVICE に platform の services.yaml のキーを書く"
+            exit 1
+          fi
+          REGION="${REGION:-asia-northeast1}"
+          {
+            echo "SERVICE=$SERVICE"
+            echo "REGION=$REGION"
+            echo "IMAGE=$REGION-docker.pkg.dev/$PROJECT_ID/$SERVICE/app:$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          } >> "$GITHUB_ENV"
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: deploy-${{ env.SERVICE }}@${{ env.PROJECT_ID }}.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      # Cloud Build は使わない（デプロイ用アカウントに権限がない）。runner で build して push する
+      - name: イメージを build して push する
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -f deploy/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.9.8
+
+      - name: Cloud Run を差し替える
+        working-directory: infra
+        run: |
+          terraform init -input=false -backend-config="prefix=services/$SERVICE"
+          terraform apply -input=false -auto-approve -no-color \
+            -var "service=$SERVICE" -var "region=$REGION" -var "image=$IMAGE"

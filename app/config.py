@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     # reached, the service falls back to free providers (OSM) if configured.
     places_monthly_limit: int = 0
     osm_overpass_url: str = "https://overpass-api.de/api/interpreter"
+    # Sent to Overpass. Its usage policy asks for a name that identifies the app.
+    osm_user_agent: str = "poi-search-client/0.1"
     cache_ttl_seconds: int = THIRTY_DAYS_SECONDS
     request_timeout_s: float = 15.0
     export_dir: str = "./exports"

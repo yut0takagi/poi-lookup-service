@@ -125,6 +125,7 @@ class CategoryEntry(BaseModel):
     aliases: list[str] = Field(default_factory=list)
     google_query: str | None = None
     google_types: list[str] = Field(default_factory=list)
+    osm_tags: list[str] = Field(default_factory=list)
 
 
 class CategoriesResponse(BaseModel):

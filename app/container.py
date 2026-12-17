@@ -40,6 +40,7 @@ def build_providers(settings: Settings) -> list[Provider]:
                 OverpassProvider(
                     endpoint=settings.osm_overpass_url,
                     timeout_s=settings.request_timeout_s,
+                    user_agent=settings.osm_user_agent,
                 )
             )
         else:

@@ -275,10 +275,11 @@
   const $ = (id) => document.getElementById(id);
 
   let flashTimer;
-  function flash(msg) {
+  // sticky: 処理が終わるまで消さない（OSM の検索は 1 分ほどかかることがある）
+  function flash(msg, sticky) {
     $("hint").textContent = msg || "";
     clearTimeout(flashTimer);
-    if (msg) flashTimer = setTimeout(() => { $("hint").textContent = ""; }, 2800);
+    if (msg && !sticky) flashTimer = setTimeout(() => { $("hint").textContent = ""; }, 2800);
   }
   function escapeHtml(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
@@ -303,7 +304,7 @@
 
   async function loadHealth() {
     try {
-      const d = await (await fetch("/healthz")).json();
+      const d = await (await fetch("/v1/health")).json();
       $("provider-tag").textContent = "provider: " + (d.providers || []).join(", ");
     } catch (_) { $("provider-tag").textContent = "provider: ?"; }
   }
@@ -406,40 +407,45 @@
     setTimeout(() => map.invalidateSize(), 0);
   }
 
+  async function errorText(r) {
+    const body = await r.json().catch(() => null);
+    return body && typeof body.detail === "string" ? body.detail : "エラー: HTTP " + r.status;
+  }
+
   async function doSearch() {
     const kw = $("kw").value.trim();
     if (!kw) { flash("キーワードを入力してください"); return; }
-    flash("検索中…"); $("go").disabled = true;
+    flash("検索中…（1 分ほどかかることがあります）", true); $("go").disabled = true;
     try {
       const r = await fetch("/v1/search", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildBody("json")),
       });
-      if (!r.ok) { flash("エラー: HTTP " + r.status); return; }
+      if (!r.ok) { flash(await errorText(r), true); return; }
       render(await r.json());
       flash("");
     } catch (e) {
-      flash("通信エラー: " + e.message);
+      flash("通信エラー: " + e.message, true);
     } finally { $("go").disabled = false; }
   }
 
   async function downloadCsv() {
     const kw = $("kw").value.trim();
     if (!kw) { flash("キーワードを入力してください"); return; }
-    flash("CSV を生成中…");
+    flash("CSV を生成中…（1 分ほどかかることがあります）", true);
     try {
       const r = await fetch("/v1/search", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildBody("csv")),
       });
-      if (!r.ok) { flash("エラー: HTTP " + r.status); return; }
+      if (!r.ok) { flash(await errorText(r), true); return; }
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url; a.download = (kw || "poi") + ".csv"; a.click();
       URL.revokeObjectURL(url);
       flash("CSV をダウンロードしました");
-    } catch (e) { flash("通信エラー: " + e.message); }
+    } catch (e) { flash("通信エラー: " + e.message, true); }
   }
 
   $("at").addEventListener("change", (e) => {

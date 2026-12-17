@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+from app.providers.base import ProviderError
 
 
 @pytest.fixture
@@ -9,8 +10,9 @@ def client():
     return TestClient(create_app())
 
 
-def test_healthz(client):
-    r = client.get("/healthz")
+@pytest.mark.parametrize("path", ["/healthz", "/v1/health"])
+def test_healthz(client, path):
+    r = client.get(path)
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
 
@@ -59,3 +61,14 @@ def test_search_unknown_keyword_returns_empty(client):
     r = client.post("/v1/search", json={"keyword": "存在しない業態xyz"})
     assert r.status_code == 200
     assert r.json()["count"] == 0
+
+
+def test_search_returns_502_when_providers_fail(client, monkeypatch):
+    async def fail(*_args):
+        raise ProviderError("busy")
+
+    provider = client.app.state.container.search_service.providers[0]
+    monkeypatch.setattr(provider, "search", fail)
+    r = client.post("/v1/search", json={"keyword": "カフェ"})
+    assert r.status_code == 502
+    assert "検索先のサーバー" in r.json()["detail"]

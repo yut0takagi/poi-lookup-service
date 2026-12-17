@@ -1,0 +1,49 @@
+# PR ごとの検査。deploy.yml からも呼ぶ（main に入ったら、同じ検査を通してからデプロイする）。GCP には触れない
+name: ci
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: make install
+      - run: make lint
+      - run: make test
+
+  # イメージが作れて起動するかを確かめる。main では deploy.yml が build する
+  image:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: make docker-build
+      - name: 開いてみる（外に問い合わせない mock で動かす）
+        run: |
+          docker run -d --name app -p 8080:8080 poi-lookup-service
+          curl --retry 10 --retry-delay 1 --retry-all-errors -fsS http://localhost:8080/v1/health
+          curl -fsS http://localhost:8080/ | grep -q '<html'
+
+  infra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.9.8
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate

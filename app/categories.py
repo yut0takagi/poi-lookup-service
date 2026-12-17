@@ -24,6 +24,7 @@ class NormalizedKeyword(BaseModel):
     key: str | None = None
     google_query: str
     google_types: list[str] = []
+    osm_tags: list[str] = []
     matched: bool = False
 
 
@@ -59,6 +60,7 @@ class CategoryDictionary:
                     key=entry.key,
                     google_query=self._query_for(entry),
                     google_types=list(entry.google_types),
+                    osm_tags=list(entry.osm_tags),
                     matched=True,
                 )
 
@@ -76,6 +78,7 @@ class CategoryDictionary:
                 key=entry.key,
                 google_query=self._query_for(entry),
                 google_types=list(entry.google_types),
+                osm_tags=list(entry.osm_tags),
                 matched=True,
             )
 
