@@ -28,4 +28,6 @@ USER appuser
 EXPOSE 8080
 
 # Cloud Run injects $PORT; default 8080 for local `docker run`.
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --workers 2"]
+# Export jobs live in process memory, so a second worker would answer
+# /v1/jobs/{id} with 404 for jobs it did not create. Keep a single worker.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --workers 1"]

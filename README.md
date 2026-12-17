@@ -100,7 +100,9 @@ deploy/                Dockerfile / Cloud Run / BigQuery DDL / スクリプト
 tests/                 pytest（95 件）
 ```
 
-デプロイ手順は [`deploy/`](deploy/) 参照（`deploy/deploy.sh` で Cloud Build → Cloud Run、`deploy/bigquery_schema.sql` で DWH テーブル作成）。
+**`https://poi-lookup.takachanman.com` へのデプロイ**: main に入ると `.github/workflows/deploy.yml` がイメージを作り、`infra/` の Terraform で Cloud Run を差し替えます。リポジトリ変数 `DEPLOY_READY` が `true` のときだけ動きます。データは OpenStreetMap だけを使い（鍵は不要）、許可した IP からだけ開けます。Overpass の公開サーバーが混んでいると、検索に 1 分ほどかかることがあります。
+
+**自分の GCP プロジェクトに置く場合**: デプロイ手順は [`deploy/`](deploy/) 参照（`deploy/deploy.sh` で Cloud Build → Cloud Run、`deploy/bigquery_schema.sql` で DWH テーブル作成）。
 
 ### 0.7 Google Places を使う（実データ）
 
@@ -167,6 +169,7 @@ POI_PROVIDER=google+osm           # 上限到達で無料の OSM に自動フォ
 **④ 完全無料で運用**
 ```bash
 POI_PROVIDER=osm     # Google を一切使わない（OpenStreetMap のみ・ODbL）
+POI_OSM_USER_AGENT=poi-search-client/0.1   # 省略可。Overpass に名乗る名前（httpx の既定のままだと 406 で拒否される）
 ```
 
 > 現在の `.env` は `POI_PLACES_MONTHLY_LIMIT=4500` / 連絡先フィールド off に設定済み。まず①②で無料枠内、③で万一の暴発も遮断できる。

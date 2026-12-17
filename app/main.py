@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -12,6 +12,7 @@ from app.container import Container, build_container
 from app.routers import categories as categories_router
 from app.routers import export as export_router
 from app.routers import search as search_router
+from app.services.search_service import SearchUnavailable
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -28,6 +29,13 @@ def create_app(container: Container | None = None) -> FastAPI:
     app.include_router(categories_router.router)
     app.include_router(export_router.router)
 
+    @app.exception_handler(SearchUnavailable)
+    async def search_unavailable(_: Request, __: Exception) -> JSONResponse:
+        detail = "検索先のサーバーが応答しませんでした。少し待ってからやり直してください"
+        return JSONResponse({"detail": detail}, status_code=502)
+
+    # Cloud Run reserves some paths ending in "z", so the UI reads /v1/health.
+    @app.get("/v1/health", tags=["ops"])
     @app.get("/healthz", tags=["ops"])
     async def healthz():
         providers = [p.name for p in app.state.container.search_service.providers]

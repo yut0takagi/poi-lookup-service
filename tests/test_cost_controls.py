@@ -11,7 +11,7 @@ from app.categories import CategoryDictionary, NormalizedKeyword, load_categorie
 from app.models import POI, SearchRequest
 from app.providers.base import ProviderError
 from app.providers.google_places import GooglePlacesProvider
-from app.services.search_service import SearchService
+from app.services.search_service import SearchService, SearchUnavailable
 
 DICT = CategoryDictionary(load_categories())
 
@@ -111,6 +111,18 @@ class _OkProvider:
         ]
 
 
+class _FlakyProvider(_OkProvider):
+    """1 回目だけ失敗する。"""
+
+    calls = 0
+
+    async def search(self, query: NormalizedKeyword, area, max_results):
+        self.calls += 1
+        if self.calls == 1:
+            raise ProviderError("busy")
+        return await super().search(query, area, max_results)
+
+
 async def test_service_falls_back_when_a_provider_errors():
     svc = SearchService(
         providers=[_RaisingProvider(), _OkProvider()],
@@ -128,6 +140,16 @@ async def test_service_raises_only_if_all_providers_error():
         cache=InMemoryCache(),
         category_dict=DICT,
     )
-    # All providers failed -> empty result set (no crash).
+    # 0 件と区別できるよう、全部だめだったときはエラーにする
+    with pytest.raises(SearchUnavailable):
+        await svc.search(SearchRequest(keyword="カフェ"))
+
+
+async def test_failure_is_not_cached():
+    """失敗を空の結果として覚えると、直ったあとも 30 日間 0 件のままになる。"""
+    flaky = _FlakyProvider()
+    svc = SearchService(providers=[flaky], cache=InMemoryCache(), category_dict=DICT)
+    with pytest.raises(SearchUnavailable):
+        await svc.search(SearchRequest(keyword="カフェ"))
     resp = await svc.search(SearchRequest(keyword="カフェ"))
-    assert resp.count == 0
+    assert resp.count == 1

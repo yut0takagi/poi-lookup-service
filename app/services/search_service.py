@@ -6,6 +6,7 @@ merge + dedup by place_id) -> cache store -> authoritative area filter -> trunca
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 
 from app.area import filter_pois
@@ -13,6 +14,12 @@ from app.cache import Cache, make_cache_key
 from app.categories import CategoryDictionary
 from app.models import POI, QueryInfo, SearchRequest, SearchResponse
 from app.providers.base import Provider, ProviderError
+
+logger = logging.getLogger(__name__)
+
+
+class SearchUnavailable(RuntimeError):
+    """Every provider failed, so "no results" cannot be told apart from "not found"."""
 
 
 class SearchService:
@@ -34,15 +41,20 @@ class SearchService:
 
     async def _resolve(self, normalized, area, max_results) -> list[POI]:
         merged: dict[str, POI] = {}
+        failures = 0
         for provider in self.providers:
             try:
                 pois = await provider.search(normalized, area, max_results)
-            except ProviderError:
+            except ProviderError as exc:
                 # e.g. quota/budget/auth failure — skip this provider and let
                 # the next (often the free OSM fallback) supply results.
+                logger.warning("provider %s failed: %s", provider.name, exc)
+                failures += 1
                 continue
             for poi in pois:
                 merged.setdefault(poi.place_id, poi)
+        if failures == len(self.providers):
+            raise SearchUnavailable("all providers failed")
         return list(merged.values())
 
     async def search(self, req: SearchRequest) -> SearchResponse:
